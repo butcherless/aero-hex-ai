@@ -2,6 +2,7 @@
 
 > **Status:** Analysis, with Steps 1–3 implemented — see `plans/security/login.md`,
 > `plans/security/protect-endpoints.md`, and `plans/security/logout.md`.
+> The code samples and file layout are the design as analysed; the code is the source of truth.
 > Covers library selection, architectural fit, API design, implementation patterns, role-based authorisation, and open decisions.
 
 ---
@@ -33,7 +34,7 @@ each it adapted.
 
 ### 1.1 JWT
 
-**Selected: `jwt-scala` / `jwt-circe` module — version 10.0.1**
+**Selected: `jwt-scala` / `jwt-circe` module** (version in `project/Versions.scala`)
 (`io.github.jwt-scala`, Scala 3, actively maintained by the jwt-scala organisation)
 
 | Library | Scala 3 | Circe integration | Maintenance | Notes |
@@ -49,24 +50,15 @@ wrapped in `ZIO.attempt` at the infrastructure boundary.
 
 ### 1.2 Password hashing
 
-**Selected: `org.mindrot:jbcrypt` 0.4** — the reference BCrypt implementation (Java).
+**BCrypt**: adaptive cost factor, built-in salt, fixed 60-character output.
 
-BCrypt is the standard choice for password hashing: adaptive cost factor, built-in salt,
-fixed 60-character output. No Scala wrapper is needed; `ZIO.attempt` covers the Java call.
+**Library: Password4j**, in `infrastructure/security`. This analysis first chose
+`org.mindrot:jbcrypt` 0.4, unmaintained since 2020; `plans/security/password-hashing-library.md`
+records the replacement and the options rejected.
 
 ### 1.3 Build dependencies
 
-```scala
-// Versions.scala
-val jwtScala = "10.0.1"
-val jbcrypt = "0.4"
-
-// infrastructure/auth (new module or added to persistence-quill)
-libraryDependencies ++= Seq(
-  "io.github.jwt-scala" %% "jwt-circe" % Versions.jwtScala,
-  "org.mindrot" % "jbcrypt" % Versions.jbcrypt
-)
-```
+`jwtCirce` and `password4j` in `project/Dependencies.scala`, versions in `project/Versions.scala`.
 
 ---
 
@@ -182,19 +174,9 @@ def validate(token: String): IO[DomainError, JwtPayload] =
     )
 ```
 
-### 4.2 Password verification (`AuthService`)
+### 4.2 Password verification
 
-```scala
-import org.mindrot.jbcrypt.BCrypt
-
-// During registration (user creation)
-def hashPassword(plain: String): Task[String] =
-  ZIO.attempt(BCrypt.hashpw(plain, BCrypt.gensalt(12)))
-
-// During login
-def verifyPassword(plain: String, hash: String): Task[Boolean] =
-  ZIO.attempt(BCrypt.checkpw(plain, hash))
-```
+The `PasswordHasher` port, implemented by `BcryptPasswordHasher` in `infrastructure/security`.
 
 ### 4.3 Tapir two-phase security
 

@@ -60,7 +60,7 @@ Rule: inner modules never depend on outer ones. `domain` has zero framework depe
 - **Persistence policy:** all wired repositories must use the same implementation — switching is all-or-nothing across every entity, in one commit (see the header comment in `WiringModule.scala`).
 - **`messaging-kafka/`** — ZIO Kafka producer and outbox relay. Not wired into bootstrap.
 - **`security/`** — implements `TokenService` (`JwtService`, `jwt-scala`/`jwt-circe`, HS256, RFC
-  7519 registered claims only) and `PasswordHasher` (`BcryptPasswordHasher`, `jbcrypt`). Depends
+  7519 registered claims only) and `PasswordHasher` (`BcryptPasswordHasher`, bcrypt via `password4j`). Depends
   only on `domain`, mirroring `persistence-quill`/`messaging-kafka`. See `plans/security/`.
 - **`migration/`** — Flyway SQL migrations; no domain dependency. `Main` calls `FlywayMigration.migrate` at startup (see the `bootstrap` bullet).
 - **`adapter-http/`** — Tapir endpoint definitions + ZIO HTTP server. DTOs live here; `ErrorMapper` maps `DomainError` → HTTP status. Every business resource's endpoints require a valid bearer token (see `## Key patterns`'s Tapir endpoints entry and `## REST API`).
