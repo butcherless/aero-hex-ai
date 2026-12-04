@@ -40,22 +40,30 @@ final class QuillRouteRepository(dataSource: DataSource) extends RouteRepository
   ): RouteWithAirportNames =
     RouteWithAirportNames(toRoute(row, originIata, destinationIata), originName, destinationName)
 
+  private def toRoutesWithNames(rows: List[(RouteRow, String, String, String, String)]): List[RouteWithAirportNames] =
+    rows.map { case (r, oIata, oName, dIata, dName) => toRouteWithNames(r, oIata, oName, dIata, dName) }
+
+  // The join shared by every query that returns airport names, with the rows matching `where`
+  // (given the origin and the destination). Both are `inline` so the queries stay static. The
+  // condition goes inside the join: filtering its result makes ProtoQuill generate invalid SQL.
+  private inline def routesWithNames(inline where: (AirportNameRef, AirportNameRef) => Boolean) = quote {
+    for {
+      r  <- querySchema[RouteRow]("routes")
+      ao <- querySchema[AirportNameRef]("airports").join(a => a.id == r.originAirportId)
+      ad <- querySchema[AirportNameRef]("airports").join(a => a.id == r.destinationAirportId)
+      if where(ao, ad)
+    } yield (r, ao.iataCode, ao.name, ad.iataCode, ad.name)
+  }
+
   override def findBySegment(
       origin: IataCode,
       destination: IataCode
   ): IO[DomainError, Option[RouteWithAirportNames]] =
     ctx
       .run(quote {
-        for {
-          r  <- querySchema[RouteRow]("routes")
-          ao <- querySchema[AirportNameRef]("airports").join(a => a.id == r.originAirportId)
-          ad <- querySchema[AirportNameRef]("airports").join(a => a.id == r.destinationAirportId)
-          if ao.iataCode == lift(origin.value) && ad.iataCode == lift(destination.value)
-        } yield (r, ao.iataCode, ao.name, ad.iataCode, ad.name)
+        routesWithNames((ao, ad) => ao.iataCode == lift(origin.value) && ad.iataCode == lift(destination.value))
       })
-      .map(_.headOption.map { case (r, oIata, oName, dIata, dName) =>
-        toRouteWithNames(r, oIata, oName, dIata, dName)
-      })
+      .map(rows => toRoutesWithNames(rows).headOption)
       .orDie
 
   override def findAll(pagination: Pagination): UIO[List[RouteWithAirportNames]] = {
@@ -63,16 +71,9 @@ final class QuillRouteRepository(dataSource: DataSource) extends RouteRepository
     val limit  = pagination.pageSize
     ctx
       .run(quote {
-        (for {
-          r  <- querySchema[RouteRow]("routes")
-          ao <- querySchema[AirportNameRef]("airports").join(a => a.id == r.originAirportId)
-          ad <- querySchema[AirportNameRef]("airports").join(a => a.id == r.destinationAirportId)
-        } yield (r, ao.iataCode, ao.name, ad.iataCode, ad.name))
-          .sortBy(_._2)
-          .drop(lift(offset))
-          .take(lift(limit))
+        routesWithNames((_, _) => true).sortBy(_._2).drop(lift(offset)).take(lift(limit))
       })
-      .map(_.map { case (r, oIata, oName, dIata, dName) => toRouteWithNames(r, oIata, oName, dIata, dName) })
+      .map(toRoutesWithNames)
       .orDie
   }
 
@@ -97,17 +98,9 @@ final class QuillRouteRepository(dataSource: DataSource) extends RouteRepository
     val limit  = pagination.pageSize
     ctx
       .run(quote {
-        (for {
-          r  <- querySchema[RouteRow]("routes")
-          ao <- querySchema[AirportNameRef]("airports").join(a => a.id == r.originAirportId)
-          ad <- querySchema[AirportNameRef]("airports").join(a => a.id == r.destinationAirportId)
-          if ao.iataCode == lift(origin.value)
-        } yield (r, ao.iataCode, ao.name, ad.iataCode, ad.name))
-          .sortBy(_._4)
-          .drop(lift(offset))
-          .take(lift(limit))
+        routesWithNames((ao, _) => ao.iataCode == lift(origin.value)).sortBy(_._4).drop(lift(offset)).take(lift(limit))
       })
-      .map(_.map { case (r, oIata, oName, dIata, dName) => toRouteWithNames(r, oIata, oName, dIata, dName) })
+      .map(toRoutesWithNames)
       .orDie
   }
 
@@ -119,17 +112,11 @@ final class QuillRouteRepository(dataSource: DataSource) extends RouteRepository
     val limit  = pagination.pageSize
     ctx
       .run(quote {
-        (for {
-          r  <- querySchema[RouteRow]("routes")
-          ao <- querySchema[AirportNameRef]("airports").join(a => a.id == r.originAirportId)
-          ad <- querySchema[AirportNameRef]("airports").join(a => a.id == r.destinationAirportId)
-          if ad.iataCode == lift(destination.value)
-        } yield (r, ao.iataCode, ao.name, ad.iataCode, ad.name))
-          .sortBy(_._2)
-          .drop(lift(offset))
-          .take(lift(limit))
+        routesWithNames((_, ad) => ad.iataCode == lift(destination.value)).sortBy(_._2).drop(lift(offset)).take(lift(
+          limit
+        ))
       })
-      .map(_.map { case (r, oIata, oName, dIata, dName) => toRouteWithNames(r, oIata, oName, dIata, dName) })
+      .map(toRoutesWithNames)
       .orDie
   }
 

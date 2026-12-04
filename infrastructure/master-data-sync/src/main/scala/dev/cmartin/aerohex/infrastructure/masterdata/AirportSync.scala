@@ -9,6 +9,22 @@ object AirportSync:
 
   private def keyOf(entry: (Airport, CountryCode)): IataCode = entry._1.iataCode
 
+  // CreateAirportCommand and UpdateAirportCommand take the same fields: `make` is either's `apply`.
+  private def toCommand[C](
+      make: (IataCode, AirportIcaoCode, String, String, CountryCode, Double, Double) => C
+  )(entry: (Airport, CountryCode)): C = {
+    val (airport, countryCode) = entry
+    make(
+      airport.iataCode,
+      airport.icaoCode,
+      airport.name,
+      airport.city,
+      countryCode,
+      airport.latitude,
+      airport.longitude
+    )
+  }
+
   /** Downloads-having-already-happened entry point: parses the given
     * OurAirports CSV file (already filtered to `large_airport`/`medium_airport`
     * rows with a valid IATA/ICAO shape, §9), validates each row the same way
@@ -53,36 +69,8 @@ object AirportSync:
       plan           = EntitySync.reconcile(airports, existing, keyOf)
       report        <- EntitySync.apply(
                          plan,
-                         { case (airport, countryCode) =>
-                           createUseCase
-                             .create(
-                               CreateAirportCommand(
-                                 airport.iataCode,
-                                 airport.icaoCode,
-                                 airport.name,
-                                 airport.city,
-                                 countryCode,
-                                 airport.latitude,
-                                 airport.longitude
-                               )
-                             )
-                             .unit
-                         },
-                         { case (airport, countryCode) =>
-                           updateUseCase
-                             .update(
-                               UpdateAirportCommand(
-                                 airport.iataCode,
-                                 airport.icaoCode,
-                                 airport.name,
-                                 airport.city,
-                                 countryCode,
-                                 airport.latitude,
-                                 airport.longitude
-                               )
-                             )
-                             .unit
-                         },
+                         entry => createUseCase.create(toCommand(CreateAirportCommand.apply)(entry)).unit,
+                         entry => updateUseCase.update(toCommand(UpdateAirportCommand.apply)(entry)).unit,
                          deleteUseCase.delete
                        )
     yield report.copy(skippedInvalid = validated.count(_.isLeft))
