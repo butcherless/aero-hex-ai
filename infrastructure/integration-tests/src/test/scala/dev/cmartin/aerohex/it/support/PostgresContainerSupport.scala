@@ -9,7 +9,7 @@ import zio.{TaskLayer, ZIO, ZLayer}
 
 object PostgresContainerSupport {
 
-  private val image = DockerImageName.parse("postgres:18-alpine")
+  private val image = DockerImageName.parse("postgres:19-alpine")
 
   // Fresh container per suite: simplest correctness story, avoids state bleeding
   // between specs. See plans/add-persistence-integration-tests.md.

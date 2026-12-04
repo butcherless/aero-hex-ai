@@ -33,6 +33,23 @@ framework). Start Postgres and Kafka:
 docker compose up -d
 ```
 
+> **Upgrading from PostgreSQL 18:** the 19 image refuses to start on a volume written by 18
+> (`docker compose logs postgres` says there is data in `/var/lib/postgresql/18/docker`). If you
+> don't need the data, remove the volume with `docker compose down && docker volume rm
+> aero-hex-ai_postgres_data` and re-seed as in the note below. To keep it, dump it with 18 first:
+>
+> ```bash
+> docker compose down
+> docker run -d --name pg18 -e POSTGRES_PASSWORD=aviation -v aero-hex-ai_postgres_data:/var/lib/postgresql postgres:18-alpine
+> sleep 5 && docker exec pg18 pg_dump -U aviation -d aviation > aviation.sql
+> docker rm -f pg18 && docker volume rm aero-hex-ai_postgres_data
+> docker compose up -d --wait postgres
+> docker exec -i aero-hex-ai-postgres-1 psql -U aviation -d aviation < aviation.sql
+> ```
+>
+> On 19, Flyway 13.13.0 logs a warning that it has only been verified up to PostgreSQL 18. The
+> migrations and the integration tests pass.
+
 Build and run the server as a fat JAR (`java -jar` runs the OpenAPI spec generator instead —
 use `java -cp` to start the server):
 

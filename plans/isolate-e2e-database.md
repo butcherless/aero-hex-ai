@@ -57,7 +57,7 @@ full HTTP server instead of a repository directly.
 
 - Reuse the existing `docker-compose.yml` `postgres` service **definition** but start a second,
   disposable container from it under a different name/port (e.g. `docker compose run --rm -p
-  5433:5432 postgres`, or a plain `docker run postgres:18-alpine` with the same env vars) —
+  5433:5432 postgres`, or a plain `docker run postgres:19-alpine` with the same env vars) —
   no need for a new service block.
 - Run `FlywayMigration` against it (same mechanism `Main` already uses at startup) to get an
   empty, correctly-shaped schema — no master data, no prior test residue.
