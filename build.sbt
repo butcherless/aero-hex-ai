@@ -188,7 +188,8 @@ lazy val messagingKafka = instrumented(
         circeCore,
         circeGeneric,
         circeParser
-      )
+      ),
+      dependencyOverrides ++= kafkaOverrides
     )
 )
 

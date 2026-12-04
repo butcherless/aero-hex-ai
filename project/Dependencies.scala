@@ -23,6 +23,12 @@ object Dependencies {
   // ZIO Kafka
   val zioKafka = "dev.zio" %% "zio-kafka" % Versions.zioKafka
 
+  // Transitive dependencies of zio-kafka forced for known vulnerabilities (dependencyOverrides)
+  val kafkaOverrides: Seq[ModuleID] = Seq(
+    "at.yawk.lz4"     % "lz4-java"    % Versions.lz4Java,
+    "org.xerial.snappy" % "snappy-java" % Versions.snappyJava
+  )
+
   // Flyway
   val flywayCore     = "org.flywaydb" % "flyway-core"                % Versions.flyway
   val flywayPostgres = "org.flywaydb" % "flyway-database-postgresql" % Versions.flyway
