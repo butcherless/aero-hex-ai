@@ -202,7 +202,8 @@ lazy val security = instrumented(
     .dependsOn(domain)
     .settings(
       name := "security",
-      libraryDependencies ++= Seq(jwtCirce, password4j)
+      libraryDependencies ++= Seq(jwtCirce, password4j),
+      dependencyOverrides ++= jwtOverrides
     )
 )
 

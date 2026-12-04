@@ -24,4 +24,8 @@ object Versions {
   // kafka-clients brings these versions or newer ones.
   val lz4Java    = "1.11.4"    // GHSA-mcr4-qmvw-px4g, GHSA-gm45-99xc-r7wv, GHSA-343h-94h5-c4wr
   val snappyJava = "1.1.10.12" // GHSA-gwq9-9ffj-mvrv, GHSA-q233-g92q-qxp6, GHSA-xqrx-qh46-34m7
+
+  // jwt-circe brings jawn-parser 1.6.0 (AsyncParser quadratic effort, unbounded nesting depth).
+  // 1.8.0 is what the other modules, and so the shipped jar, already resolve.
+  val jawn = "1.8.0"
 }

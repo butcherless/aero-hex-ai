@@ -29,6 +29,9 @@ object Dependencies {
     "org.xerial.snappy" % "snappy-java" % Versions.snappyJava
   )
 
+  // Transitive dependency of jwt-circe forced for known vulnerabilities (dependencyOverrides)
+  val jwtOverrides: Seq[ModuleID] = Seq("org.typelevel" %% "jawn-parser" % Versions.jawn)
+
   // Flyway
   val flywayCore     = "org.flywaydb" % "flyway-core"                % Versions.flyway
   val flywayPostgres = "org.flywaydb" % "flyway-database-postgresql" % Versions.flyway

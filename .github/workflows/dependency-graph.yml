@@ -42,3 +42,7 @@ jobs:
         uses: ./.github/actions/setup-build-env
       - name: Submit sbt dependency graph
         uses: scalacenter/sbt-dependency-submission@v3
+        with:
+          # The tools sbt downloads to build the docs and run the console (Jackson, jsoup, JLine).
+          # They aren't dependencies of the application, and their alerts can't be fixed from here.
+          configs-ignore: scala-doc-tool scala-repl-tool
