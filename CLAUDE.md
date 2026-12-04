@@ -149,7 +149,7 @@ See [docs/CLAUDE.md](./docs/CLAUDE.md) for what's in each file.
 
 ## Coverage
 
-`coverageEnabled` and `coverageDataDir` (`.coverage-data`) apply to every module. The data dir is outside `target/` so `sbt clean` never deletes the statement catalog. **Never `rm -rf` an existing `.coverage-data/`.**
+`coverageEnabled` and `coverageDataDir` (`.coverage-data`) apply to every module. The data dir is outside `target/` so `sbt clean` never deletes the statement catalog. **Never delete a `.coverage-data/` that has files.** An empty one outside a module directory can be deleted.
 
 To produce a report, use the `coverage-report` skill (commands plus the local missing-dir gotcha).
 

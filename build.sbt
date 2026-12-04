@@ -106,8 +106,9 @@ val assemblySettings: Seq[Setting[?]] = Seq(
 
 // Single source of truth for "modules aggregated at root". Also drives the local
 // `mkdir -p .coverage-data/scoverage-data` recipe in the `coverage-report` skill via
-// printCoverageProjects below — that task only prints the id list; the skill's shell loop
-// creates the directories.
+// printCoverageProjects below — that task only prints each module's directory (not its id, which
+// differs: persistenceQuill lives in infrastructure/persistence-quill); the skill's shell loop
+// creates the data directories.
 lazy val coverageProjects: Seq[Project] = Seq(
   sharedKernel,
   domain,
@@ -121,8 +122,8 @@ lazy val coverageProjects: Seq[Project] = Seq(
 )
 
 lazy val printCoverageProjects = taskKey[Unit](
-  "Prints each coverageProjects module id on its own line, for deriving the local " +
-    "mkdir -p .coverage-data/scoverage-data recipe in CLAUDE.md's Coverage section."
+  "Prints each coverageProjects module directory on its own line, for the local " +
+    "mkdir -p .coverage-data/scoverage-data recipe of the coverage-report skill."
 )
 
 lazy val root = (project in file("."))
@@ -130,7 +131,7 @@ lazy val root = (project in file("."))
   .settings(
     name                     := "aero-hex-ai",
     publish / skip           := true,
-    printCoverageProjects := coverageProjects.foreach(p => println(p.id))
+    printCoverageProjects := coverageProjects.foreach(p => println(p.base))
   )
   .disablePlugins(AssemblyPlugin)
 

@@ -6,8 +6,9 @@ description: Produces scoverage coverage reports for this project, per module or
 # Coverage report
 
 `coverageEnabled` and `coverageDataDir` (`.coverage-data`) apply to every module. The data dir is
-outside `target/` so `sbt clean` never deletes the statement catalog. **Never `rm -rf` an existing
-`.coverage-data/`.**
+outside `target/` so `sbt clean` never deletes the statement catalog. **Never delete a `.coverage-data/`
+that has files** (`sbt clean` keeps it for that reason). An empty one outside a module directory,
+such as those an old version of the recipe left at the root, can be deleted.
 
 ```bash
 sbt adapterHttp/test && sbt adapterHttp/coverageReport   # per module
@@ -21,5 +22,6 @@ writes its `.coverage-data/` dir, and the run fails with `ExceptionInInitializer
 dirs first:
 
 ```bash
-for m in $(sbt -batch -no-colors printCoverageProjects | grep -v '^\['); do mkdir -p "$m/.coverage-data/scoverage-data"; done
+# printCoverageProjects prints module directories, relative to the root
+for d in $(sbt -batch -no-colors printCoverageProjects | grep -v '^\['); do mkdir -p "$d/.coverage-data/scoverage-data"; done
 ```
