@@ -10,12 +10,24 @@ updates:
     schedule:
       interval: "weekly"
       day: "monday"
+    # Wait a week after a release, so a broken or compromised one is noticed first.
+    cooldown:
+      default-days: 7
+    groups:
+      minor-and-patch:
+        update-types: [ "minor", "patch" ]
 
   - package-ecosystem: "sbt"
     directory: "/"
     schedule:
       interval: "weekly"
       day: "monday"
+    # Wait a week after a release, so a broken or compromised one is noticed first.
+    cooldown:
+      default-days: 7
+    groups:
+      minor-and-patch:
+        update-types: [ "minor", "patch" ]
     ignore:
       # Major bumps need migration-guide review (CLAUDE.md versioning policy) — keep them manual.
       - dependency-name: "*"
@@ -26,3 +38,9 @@ updates:
     schedule:
       interval: "weekly"
       day: "monday"
+    # Wait a week after a release, so a broken or compromised one is noticed first.
+    cooldown:
+      default-days: 7
+    groups:
+      minor-and-patch:
+        update-types: [ "minor", "patch" ]
