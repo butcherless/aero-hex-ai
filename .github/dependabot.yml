@@ -9,7 +9,9 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
-      day: "monday"
+      day: "friday"
+      time: "16:00"
+      timezone: "Europe/Madrid"
     # Wait a week after a release, so a broken or compromised one is noticed first.
     cooldown:
       default-days: 7
@@ -21,7 +23,9 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
-      day: "monday"
+      day: "friday"
+      time: "16:00"
+      timezone: "Europe/Madrid"
     # Wait a week after a release, so a broken or compromised one is noticed first.
     cooldown:
       default-days: 7
@@ -37,7 +41,9 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
-      day: "monday"
+      day: "friday"
+      time: "16:00"
+      timezone: "Europe/Madrid"
     # Wait a week after a release, so a broken or compromised one is noticed first.
     cooldown:
       default-days: 7
