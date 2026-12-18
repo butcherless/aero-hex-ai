@@ -7,7 +7,7 @@ object Versions {
   val zioKafka       = "4.2.0"
   val zioNio         = "2.0.2"
   val scalaCsv       = "2.0.0"
-  val flyway         = "13.13.0"
+  val flyway         = "13.15.0"
   val postgresql     = "42.7.15"
   val hikaricp       = "7.1.0"
   val circe          = "0.14.17"
