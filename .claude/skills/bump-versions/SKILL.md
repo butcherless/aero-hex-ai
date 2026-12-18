@@ -167,6 +167,9 @@ Scala one: a late patch on an older 1.x line (e.g. `1.12.16` after `1.13.1`) is 
 date. If it prints nothing (`gh --jq` renders a `null` result as an empty line), the 2.x releases have pushed every 1.x one off the first 100 — add
 `&page=2` and re-run rather than reporting SBT as up to date.
 
+Dependabot bumps only `build.properties`, so even when SBT is current, compare `sbt-runner-version` in
+`.github/actions/setup-build-env/action.yml` with it and fix any drift (it lagged by one patch once).
+
 `.scalafmt.conf`'s `version` is the standalone formatter — separate from the `sbt-scalafmt`
 plugin in `plugins.sbt` (covered by the plugin check above); the two can be a version apart.
 GitHub's `/releases/latest` and the `select(.prerelease | not)` filter both exclude pre-releases.

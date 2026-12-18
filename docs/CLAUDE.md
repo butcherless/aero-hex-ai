@@ -6,6 +6,7 @@
 - `analysis/entity-relationship-draft.md`: scratch notes, **not** a source of truth. Conclusions get promoted to `01-domain-model.md`.
 - `analysis/validation-analysis-hexagonal.md`: why smart constructors, and why accumulate vs. fail-fast.
 - `analysis-plan.md`: the task plan behind the analysis docs.
+- `ai-prompts.md`: reusable prompts for reviewing the docs and the master-data documents.
 - `aircraft-fleet-demo-data.md`: manual recipe for loading demo aircraft from OpenSky.
 - `api/collection.json` + `environment.json`: Postman collection. Regenerate with the `sync-postman-collection` skill after any endpoint change; never edit by hand. Its `E2E — ...` folders run through the `run-e2e-tests` skill.
 - `api/endpoint-status.md`: per-endpoint status; update it whenever a status changes.

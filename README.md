@@ -47,7 +47,7 @@ docker compose up -d
 > docker exec -i aero-hex-ai-postgres-1 psql -U aviation -d aviation < aviation.sql
 > ```
 >
-> On 19, Flyway 13.13.0 logs a warning that it has only been verified up to PostgreSQL 18. The
+> On 19, Flyway logs a warning that it has only been verified up to PostgreSQL 18. The
 > migrations and the integration tests pass.
 
 Build and run the server as a fat JAR (`java -jar` runs the OpenAPI spec generator instead —
