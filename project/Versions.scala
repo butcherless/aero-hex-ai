@@ -3,7 +3,7 @@ object Versions {
   val zio            = "2.1.28"
   val zioPrelude     = "1.0.0-RC49" // no GA release yet
   val zioHttp        = "3.12.0"
-  val tapir          = "1.14.2"
+  val tapir          = "1.14.5"
   val zioKafka       = "4.2.0"
   val zioNio         = "2.0.2"
   val scalaCsv       = "2.0.0"
