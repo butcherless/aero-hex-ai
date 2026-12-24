@@ -23,5 +23,5 @@ object Versions {
   // Overrides of zio-kafka's transitive dependencies for known vulnerabilities. Remove them when
   // kafka-clients brings these versions or newer ones.
   val lz4Java    = "1.16.0"    // GHSA-mcr4-qmvw-px4g, GHSA-gm45-99xc-r7wv, GHSA-343h-94h5-c4wr
-  val snappyJava = "1.1.10.12" // GHSA-gwq9-9ffj-mvrv, GHSA-q233-g92q-qxp6, GHSA-xqrx-qh46-34m7
+  val snappyJava = "1.1.10.13" // GHSA-gwq9-9ffj-mvrv, GHSA-q233-g92q-qxp6, GHSA-xqrx-qh46-34m7
 }
