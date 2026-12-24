@@ -14,7 +14,7 @@ object Versions {
   val zioLogging     = "2.5.5"
   val zioConfig      = "4.1.3"
   val logback        = "1.6.10"
-  val sttpClient4    = "4.1.6"
+  val sttpClient4    = "4.2.0"
   val protoQuill     = "4.8.6"
   val testcontainers = "2.0.5"
   val jwtScala       = "12.2.1"
