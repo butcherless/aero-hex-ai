@@ -126,6 +126,15 @@ it at all. Report those as unused, to be removed, not as bumps.
 If this fails with `Not a valid command: xdup`, the sbt server is stuck in the meta-build context
 from an earlier `reload plugins` command. Run `sbt shutdown` and retry.
 
+**Overrides** — `xdup` never reports versions that are only used in `dependencyOverrides` (here
+`kafkaOverrides` in `project/Dependencies.scala`, e.g. `lz4-java` and `snappy-java`), so "No
+dependency updates found" says nothing about them. Check each one against Maven Central:
+```bash
+curl -s https://repo1.maven.org/maven2/<group path>/<artifact>/maven-metadata.xml | grep '<release>'
+```
+While there, check that the override is still needed: if the dependency that pulls it in already
+brings that version or a newer one, remove it instead of bumping it.
+
 **Scala language version** (the `Versions.scala` `scala3` value — `xdup` can't tell an LTS
 release from a mainline one, so check GitHub directly):
 ```bash
