@@ -17,7 +17,7 @@ object Versions {
   val sttpClient4    = "4.1.6"
   val protoQuill     = "4.8.6"
   val testcontainers = "2.0.5"
-  val jwtScala       = "12.0.1"
+  val jwtScala       = "12.2.1"
   val password4j     = "1.8.4"
 
   // Overrides of zio-kafka's transitive dependencies for known vulnerabilities. Remove them when
