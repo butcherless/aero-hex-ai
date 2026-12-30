@@ -103,7 +103,7 @@ Codes have one canonical, uppercase form: `.validateAll` and `.unsafeMake` upper
 
 `.validateAll` is wired only into each type's *owning* entity's create path (`Create<Entity>Request.toCommand`). A reference field on another entity (e.g. `Aircraft.airlineIcao`, `Route.origin`) always uses `unsafeMake`.
 
-`HttpErrorResponse` carries a short `message` and the full `errors: List[String]`. Errors Tapir answers by itself (validators, malformed JSON, missing token, 405, 500) use it too, through `HttpServer`'s server options. Tapir's length `Validator`s (kept for OpenAPI bounds) reject wrong-length bodies before `toCommand` runs, so full multi-rule accumulation is only exercised against `.validateAll` in `domain`'s tests (e.g. `CountryCodeSpec`).
+`HttpErrorResponse` carries a short `message` and the full `errors: List[String]`. Errors Tapir answers by itself (validators, malformed JSON, missing token, 405, 500) use it too, through `HttpServer`'s server options, and so does the catch-all route for unknown paths. Tapir's length `Validator`s (kept for OpenAPI bounds) reject wrong-length bodies before `toCommand` runs, so full multi-rule accumulation is only exercised against `.validateAll` in `domain`'s tests (e.g. `CountryCodeSpec`).
 
 Shapes, matching the `VARCHAR` bounds and HTTP `Validator`s: `IataCode` 3 letters, `AirportIcaoCode` 4 letters, `AirlineIcaoCode` 3 letters, `Registration` non-blank ≤10 chars, `FlightCode` non-blank ≤8 chars.
 Free texts (names, aliases, descriptions) take their bounds from the `…MaxLength` constants in each entity's

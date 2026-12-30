@@ -46,4 +46,6 @@ unexpected failures) were plain text, while the rest were `HttpErrorResponse`.
   `HttpErrorResponse(message, List(message))`. Status codes and `WWW-Authenticate` don't change.
 - **Tested** on the real zio-http routes (`HttpServer.toRoutes`): the stub interpreter used by the
   endpoint specs has its own options and wouldn't notice.
-- **Not covered:** a path that matches no endpoint is still zio-http's own empty 404.
+- **Unknown paths (404):** zio-http discards them before Tapir sees them, so `HttpServer` ends with a
+  catch-all route that answers the same body. Rejected: Tapir's `notFoundWhenRejected`, which never
+  gets those requests.

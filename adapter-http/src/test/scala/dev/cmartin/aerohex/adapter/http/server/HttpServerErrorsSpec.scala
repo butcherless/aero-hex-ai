@@ -76,6 +76,12 @@ object HttpServerErrorsSpec extends ZIOSpecDefault with AuthTestFixtures:
         for (response, error) <- send(Request(method = Method.PATCH, url = URL(Path(countries))))
         yield assertTrue(response.status == Status.MethodNotAllowed, isJson(response), error.isDefined)
       },
+      test("a path that doesn't exist (404), at any depth") {
+        for results <- ZIO.foreach(List("/", "/nope", "/api/v1/nope", s"$countries/ES/nope"))(p => send(Request.get(p)))
+        yield assertTrue(results.forall { (response, error) =>
+          response.status == Status.NotFound && isJson(response) && error.isDefined
+        })
+      },
       test("an unexpected failure (500), without leaking its cause") {
         for (response, error) <- send(Request.get(s"$countries/ES"))
         yield assertTrue(

@@ -11,13 +11,14 @@ import dev.cmartin.aerohex.adapter.http.flight.{FlightInstanceRoutes, FlightRout
 import dev.cmartin.aerohex.adapter.http.health.HealthRoutes
 import dev.cmartin.aerohex.adapter.http.middleware.TraceIdMiddleware
 import dev.cmartin.aerohex.adapter.http.route.RouteRoutes
+import io.circe.syntax.*
 import sttp.tapir.json.circe.*
 import sttp.tapir.server.model.ValuedEndpointOutput
 import sttp.tapir.server.ziohttp.{ZioHttpInterpreter, ZioHttpServerOptions}
 import sttp.tapir.swagger.bundle.SwaggerInterpreter
 import sttp.tapir.ztapir.ZServerEndpoint
 import zio.*
-import zio.http.{Response, Routes, Server}
+import zio.http.*
 
 object HttpServer {
 
@@ -25,18 +26,28 @@ object HttpServer {
     CountryRoutes & AirportRoutes & AirlineRoutes & RouteRoutes &
       AircraftRoutes & FlightRoutes & FlightInstanceRoutes & HealthRoutes & AuthRoutes
 
+  private def errorBody(message: String): HttpErrorResponse = HttpErrorResponse(message, List(message))
+
   // Tapir answers some requests by itself (failed validation, malformed body, missing token, wrong
   // method, unexpected failure), in plain text by default. This gives them the same body as the
   // errors that come from the endpoints, so clients have one error format to parse.
   private val serverOptions: ZioHttpServerOptions[Any] =
     ZioHttpServerOptions.customiseInterceptors
-      .defaultHandlers(message =>
-        ValuedEndpointOutput(jsonBody[HttpErrorResponse], HttpErrorResponse(message, List(message)))
-      )
+      .defaultHandlers(message => ValuedEndpointOutput(jsonBody[HttpErrorResponse], errorBody(message)))
       .options
 
+  // zio-http discards a path that no endpoint has before Tapir sees it, so that 404 is given its
+  // body here. It matches anything, so it has to be the last route.
+  private val unknownPath: Routes[Any, Response] =
+    Routes(
+      Method.ANY / trailing -> handler { (_: Path, _: Request) =>
+        Response.json(errorBody("Not Found").asJson.noSpaces).status(Status.NotFound)
+      }
+    )
+
   private[server] def toRoutes(endpoints: List[ZServerEndpoint[Any, Any]]): Routes[Any, Response] =
-    (ZioHttpInterpreter(serverOptions).toHttp(endpoints) @@ TraceIdMiddleware.live).handleError(identity)
+    ((ZioHttpInterpreter(serverOptions).toHttp(endpoints) ++ unknownPath) @@ TraceIdMiddleware.live)
+      .handleError(identity)
 
   val serve: ZIO[AppRoutes, Throwable, Nothing] =
     for {
