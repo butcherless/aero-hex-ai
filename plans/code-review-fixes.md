@@ -1,6 +1,6 @@
 # Code review fixes (December 2026)
 
-> **Status:** In progress. One section per finding that changed a contract, a business rule or stored
+> **Status:** Implemented. One section per finding that changed a contract, a business rule or stored
 > data. The sync's delete rule is recorded in `plans/masterdata/entity-sync.md`; plain bug fixes are
 > only in git history.
 
