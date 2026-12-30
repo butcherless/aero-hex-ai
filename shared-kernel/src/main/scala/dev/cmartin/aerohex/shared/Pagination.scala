@@ -1,7 +1,8 @@
 package dev.cmartin.aerohex.shared
 
 case class Pagination(page: Int, pageSize: Int) {
-  def offset: Int = (page - 1) * pageSize
+  // Saturates instead of overflowing: no table has that many rows, so the page is just empty.
+  def offset: Int = math.min((page - 1).toLong * pageSize, Int.MaxValue.toLong).toInt
 }
 
 object Pagination {
