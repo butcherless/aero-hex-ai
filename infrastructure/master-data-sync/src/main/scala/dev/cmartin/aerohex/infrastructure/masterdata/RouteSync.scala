@@ -44,6 +44,7 @@ object RouteSync:
       resolved           <- ZIO.foreach(dedupedRows)(resolveRoute(_, airportsByIata))
       skippedUnknown      = resolved.count(_.isEmpty)
       routes              = resolved.flatten
+      _                  <- EntitySync.requireValidRows("Route", routes)
       createUseCase      <- ZIO.service[CreateRouteUseCase]
       updateUseCase      <- ZIO.service[UpdateRouteUseCase]
       deleteUseCase      <- ZIO.service[DeleteRouteUseCase]

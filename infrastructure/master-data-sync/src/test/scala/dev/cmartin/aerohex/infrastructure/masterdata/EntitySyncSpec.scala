@@ -59,6 +59,11 @@ object EntitySyncSpec extends ZIOSpecDefault:
           plan.unchanged == 1
         )
       },
+      test("reconcile never deletes an existing row whose source row was skipped") {
+        val existing = Map(spain.code -> spain, france.code -> france, italy.code -> italy)
+        val plan     = EntitySync.reconcile(List(spain), existing, keyOf, skippedKeys = Set(france.code))
+        assertTrue(plan.toDelete == List(italy.code), plan.unchanged == 1)
+      },
       test("reconcile leaves an identical row unchanged, not created or updated") {
         val plan = EntitySync.reconcile(List(spain), Map(spain.code -> spain), keyOf)
         assertTrue(plan.toCreate.isEmpty, plan.toUpdate.isEmpty, plan.toDelete.isEmpty, plan.unchanged == 1)

@@ -31,7 +31,8 @@ object AirportSync:
     * the HTTP create path does, then reconciles the valid rows against whatever
     * is currently stored, calling the real Create/Update/Delete use cases for
     * every row that needs one. A row that fails parsing or validation is logged
-    * and skipped, not allowed to abort the sync.
+    * and skipped, not allowed to abort the sync, and its stored counterpart is
+    * kept. A file without a single valid row does abort it.
     *
     * `Airport`'s case class itself has no `countryCode` field — the
     * relationship is resolved separately (`AirportRepository.save`/`.update`'s
@@ -48,8 +49,8 @@ object AirportSync:
     SyncReport
   ] =
     for
-      rows          <- AirportCsvParser.parse(file)
-      validated     <- ZIO.foreach(rows)(row => AirportCsvParser.toCommand(row).either)
+      parsed        <- AirportCsvParser.parse(file)
+      validated     <- ZIO.foreach(parsed.rows)(row => AirportCsvParser.toCommand(row).either)
       _             <- ZIO.foreachDiscard(validated.collect { case Left(error) => error })(error =>
                          ZIO.logWarning(s"Skipped invalid Airport row: $error")
                        )
@@ -57,6 +58,9 @@ object AirportSync:
       airports       = commands.map(c =>
                          (Airport(c.iataCode, c.icaoCode, c.name, c.city, c.latitude, c.longitude), c.countryCode)
                        )
+      _             <- EntitySync.requireValidRows("Airport", airports)
+      validKeys      = commands.map(_.iataCode.value).toSet
+      skippedKeys    = (parsed.skippedKeys ++ parsed.rows.map(_.iataCode).filterNot(validKeys)).map(IataCode.unsafeMake)
       createUseCase <- ZIO.service[CreateAirportUseCase]
       updateUseCase <- ZIO.service[UpdateAirportUseCase]
       deleteUseCase <- ZIO.service[DeleteAirportUseCase]
@@ -66,7 +70,7 @@ object AirportSync:
           findUseCase.findAllUnboundedWithCountry,
           keyOf
         )
-      plan           = EntitySync.reconcile(airports, existing, keyOf)
+      plan           = EntitySync.reconcile(airports, existing, keyOf, skippedKeys.toSet)
       report        <- EntitySync.apply(
                          plan,
                          entry => createUseCase.create(toCommand(CreateAirportCommand.apply)(entry)).unit,

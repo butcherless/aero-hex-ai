@@ -39,7 +39,7 @@ object AirlineSyncSpec extends ZIOSpecDefault:
       val delete: DeleteAirlineUseCase = (icao: AirlineIcaoCode) => state.update(_.filterNot(_._1.icao == icao)).unit
 
       val find: FindAirlineUseCase = new FindAirlineUseCase:
-        def findByIcao(icao: String): IO[DomainError, Airline]                         =
+        def findByIcao(icao: String): IO[DomainError, Airline]             =
           ZIO.die(new NotImplementedError("findByIcao"))
         def findAll(p: Pagination): UIO[List[Airline]]                     =
           ZIO.die(new NotImplementedError("findAll"))
@@ -168,6 +168,36 @@ object AirlineSyncSpec extends ZIOSpecDefault:
           finalState ==
             List((Airline(AirlineIcaoCode("IBE"), "Iberia", None, Some("IBERIA"), Some("XX")), CountryCode("ES")))
         )
+      },
+      // The row is still in the source, so its airline still exists: being unable to resolve its
+      // country is a reason not to update it, never a reason to delete it.
+      test("keeps a stored airline whose source row was skipped because its country name doesn't resolve") {
+        val stored =
+          (Airline(AirlineIcaoCode("AFR"), "Air France", None, Some("AIRFRANS"), Some("XX")), CountryCode("FR"))
+        for
+          fixture    <-
+            writeDat(
+              List(row("IBE", "Iberia", "IBERIA", "Spain"), row("AFR", "Air France", "AIRFRANS", "Renamed France"))
+            )
+          useCases   <- stubUseCases(List(stored))
+          report     <- runSync(fixture, useCases)
+          finalState <- useCases.currentState
+          _          <- TempDirectory.delete(fixture.dir)
+        yield assertTrue(
+          report ==
+            SyncReport(created = 1, updated = 0, deleted = 0, unchanged = 0, skippedInvalid = 1, skippedConflict = 0),
+          finalState.contains(stored)
+        )
+      },
+      test("aborts without deleting anything when the source yields no valid row") {
+        val stored = (Airline(AirlineIcaoCode("IBE"), "Iberia", None, Some("IBERIA"), Some("XX")), CountryCode("ES"))
+        for
+          fixture    <- writeDat(List("a completely different format"))
+          useCases   <- stubUseCases(List(stored))
+          result     <- runSync(fixture, useCases).either
+          finalState <- useCases.currentState
+          _          <- TempDirectory.delete(fixture.dir)
+        yield assertTrue(result.isLeft, finalState == List(stored))
       },
       // OpenFlights occasionally lists two distinct airlines under the same ICAO code (§9 of
       // docs/todo/master-data/analysis.md) — the first occurrence wins, the rest are counted as

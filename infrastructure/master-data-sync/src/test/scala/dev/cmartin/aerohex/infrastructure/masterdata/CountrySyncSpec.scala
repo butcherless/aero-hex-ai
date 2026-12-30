@@ -95,6 +95,16 @@ object CountrySyncSpec extends ZIOSpecDefault:
           finalState == List(Country(CountryCode("ES"), "Spain"))
         )
       },
+      test("aborts without deleting anything when the source yields no valid row") {
+        val spain = Country(CountryCode("ES"), "Spain")
+        for
+          fixture    <- writeCsv(List("Code;Name", "ES;Spain"))
+          useCases   <- stubUseCases(List(spain))
+          result     <- runSync(fixture, useCases).either
+          finalState <- useCases.currentState
+          _          <- TempDirectory.delete(fixture.dir)
+        yield assertTrue(result.isLeft, finalState == List(spain))
+      },
       // "BadRow,XYZ" fails CountryCsvParser.parse's own regex (a 3-letter code never matches
       // [A-Za-z]{2}) and is dropped — logged by parse itself — before it ever becomes a CountryRow,
       // so it never reaches toCommand and CountrySync never sees it as a Left. skippedInvalid only

@@ -20,17 +20,30 @@ object EntitySync:
     * not in `existing` must be created; a source row whose key is in `existing`
     * but whose content differs must be updated; a stored row whose key no
     * longer appears in the source at all must be deleted; everything else is
-    * left alone and just counted as unchanged. This is a pure, in-memory diff —
-    * it doesn't talk to a database or call any use case itself, it only decides
-    * what to do.
+    * left alone and just counted as unchanged. `skippedKeys` are the rows the
+    * source does list but that couldn't be used (unparseable, invalid,
+    * unresolvable): they are neither created nor updated, and never deleted.
+    * This is a pure, in-memory diff — it doesn't talk to a database or call any
+    * use case itself, it only decides what to do.
     */
-  def reconcile[K, E](source: List[E], existing: Map[K, E], keyOf: E => K): SyncPlan[K, E] =
+  def reconcile[K, E](
+      source: List[E],
+      existing: Map[K, E],
+      keyOf: E => K,
+      skippedKeys: Set[K] = Set.empty[K]
+  ): SyncPlan[K, E] =
     val sourceKeys = source.map(keyOf).toSet
     val toCreate   = source.filterNot(e => existing.contains(keyOf(e)))
     val toUpdate   = source.filter(e => existing.get(keyOf(e)).exists(_ != e))
     val unchanged  = source.count(e => existing.get(keyOf(e)).contains(e))
-    val toDelete   = existing.keySet.diff(sourceKeys).toList
+    val toDelete   = existing.keySet.diff(sourceKeys).diff(skippedKeys).toList
     SyncPlan(toCreate, toUpdate, toDelete, unchanged)
+
+  /** Fails when a source produced no usable row at all — see
+    * [[NoValidRowsException]]. Every sync calls it before `reconcile`.
+    */
+  def requireValidRows(entity: String, source: List[?]): IO[NoValidRowsException, Unit] =
+    ZIO.fail(new NoValidRowsException(entity)).when(source.isEmpty).unit
 
   /** Carries out the plan `reconcile` produced by actually calling the entity's
     * `create`/`update`/ `delete` functions for every row in the corresponding

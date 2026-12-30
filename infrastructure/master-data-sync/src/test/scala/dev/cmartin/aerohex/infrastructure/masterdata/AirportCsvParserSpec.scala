@@ -45,12 +45,12 @@ object AirportCsvParserSpec extends ZIOSpecDefault:
 
   private def parseRows(rows: List[String]) =
     for
-      dir  <- TempDirectory.create("airport-csv-parser-spec-")
-      file  = dir / "airports.csv"
-      _    <- Files.writeLines(file, header :: rows)
-      rows <- AirportCsvParser.parse(file)
-      _    <- TempDirectory.delete(dir)
-    yield rows
+      dir    <- TempDirectory.create("airport-csv-parser-spec-")
+      file    = dir / "airports.csv"
+      _      <- Files.writeLines(file, header :: rows)
+      parsed <- AirportCsvParser.parse(file)
+      _      <- TempDirectory.delete(dir)
+    yield parsed.rows
 
   override def spec: Spec[TestEnvironment, Any] =
     suite("AirportCsvParser")(

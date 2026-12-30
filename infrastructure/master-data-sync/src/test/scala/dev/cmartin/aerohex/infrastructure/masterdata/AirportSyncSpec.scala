@@ -44,7 +44,7 @@ object AirportSyncSpec extends ZIOSpecDefault:
       val delete: DeleteAirportUseCase = (iata: IataCode) => state.update(_.filterNot(_._1.iataCode == iata)).unit
 
       val find: FindAirportUseCase = new FindAirportUseCase:
-        def findByIata(iata: String): IO[DomainError, Airport]                         =
+        def findByIata(iata: String): IO[DomainError, Airport]             =
           ZIO.die(new NotImplementedError("findByIata"))
         def findAll(p: Pagination): UIO[List[Airport]]                     =
           ZIO.die(new NotImplementedError("findAll"))
@@ -267,6 +267,31 @@ object AirportSyncSpec extends ZIOSpecDefault:
               )
             )
         )
+      },
+      // Dropped by AirportCsvParser.parse itself, but its IATA code is known, so the stored airport
+      // must survive: the source still lists it.
+      test("keeps a stored airport whose source row was skipped because of invalid coordinates") {
+        val barcelona      =
+          (Airport(IataCode("BCN"), AirportIcaoCode("LEBL"), "El Prat", "Barcelona", 41, 2), CountryCode("ES"))
+        val badCoordinates =
+          """0,"LEBL","large_airport","El Prat",,2,0,"EU","ES","ES-X","Barcelona","yes","LEBL","BCN","LEBL",,,,"""
+        for
+          fixture    <- writeCsv(List(row("MAD", "LEMD", "Barajas", "Madrid", "ES"), badCoordinates))
+          useCases   <- stubUseCases(List(barcelona))
+          report     <- runSync(fixture, useCases)
+          finalState <- useCases.currentState
+          _          <- TempDirectory.delete(fixture.dir)
+        yield assertTrue(report.created == 1, report.deleted == 0, finalState.contains(barcelona))
+      },
+      test("aborts without deleting anything when the source yields no valid row") {
+        val madrid = (Airport(IataCode("MAD"), AirportIcaoCode("LEMD"), "Barajas", "Madrid", 40, -3), CountryCode("ES"))
+        for
+          fixture    <- writeCsv(Nil)
+          useCases   <- stubUseCases(List(madrid))
+          result     <- runSync(fixture, useCases).either
+          finalState <- useCases.currentState
+          _          <- TempDirectory.delete(fixture.dir)
+        yield assertTrue(result.isLeft, finalState == List(madrid))
       },
       // Unlike the filtered-out row above, a non-blank but malformed IATA code (§8) survives
       // AirportCsvParser.parse (which only checks blank/shape on ICAO, not IATA) and reaches

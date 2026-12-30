@@ -14,7 +14,7 @@ object CountrySync:
     * reconciles the valid rows against whatever is currently stored, calling
     * the real Create/Update/Delete use cases for every row that needs one. A
     * row that fails parsing or validation is logged and skipped, not allowed to
-    * abort the sync.
+    * abort the sync. A file without a single valid row does abort it.
     */
   def sync(file: Path): ZIO[
     CreateCountryUseCase & UpdateCountryUseCase & DeleteCountryUseCase & FindCountryUseCase,
@@ -28,6 +28,7 @@ object CountrySync:
                          ZIO.logWarning(s"Skipped invalid Country row: $error")
                        )
       countries      = validated.collect { case Right(command) => Country(command.code, command.name) }
+      _             <- EntitySync.requireValidRows("Country", countries)
       createUseCase <- ZIO.service[CreateCountryUseCase]
       updateUseCase <- ZIO.service[UpdateCountryUseCase]
       deleteUseCase <- ZIO.service[DeleteCountryUseCase]

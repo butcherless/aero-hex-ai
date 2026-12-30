@@ -17,7 +17,8 @@ object AirlineSync:
     * rows against whatever is currently stored, calling the real
     * Create/Update/Delete use cases for every row that needs one. A row that
     * fails parsing, country resolution, or validation is logged and skipped,
-    * not allowed to abort the sync.
+    * not allowed to abort the sync, and its stored counterpart is kept. A file
+    * without a single valid row does abort it.
     *
     * `Airline`'s case class itself has no `countryCode` field — the
     * relationship is resolved separately (`AirlineRepository.save`/`.update`'s
@@ -60,6 +61,8 @@ object AirlineSync:
       dedupedCommands     = commandsByIcao.values.map(_.head).toList
       airlines            =
         dedupedCommands.map(c => (Airline(c.icao, c.name, c.alias, c.callsign, c.iata), c.countryCode))
+      _                  <- EntitySync.requireValidRows("Airline", airlines)
+      skippedKeys         = rows.map(_.icao).filterNot(commands.map(_.icao.value).toSet).map(AirlineIcaoCode.unsafeMake)
       createUseCase      <- ZIO.service[CreateAirlineUseCase]
       updateUseCase      <- ZIO.service[UpdateAirlineUseCase]
       deleteUseCase      <- ZIO.service[DeleteAirlineUseCase]
@@ -69,7 +72,7 @@ object AirlineSync:
           findAirlineUseCase.findAllUnboundedWithCountry,
           keyOf
         )
-      plan                = EntitySync.reconcile(airlines, existing, keyOf)
+      plan                = EntitySync.reconcile(airlines, existing, keyOf, skippedKeys.toSet)
       report             <- EntitySync.apply(
                               plan,
                               { case (airline, countryCode) =>

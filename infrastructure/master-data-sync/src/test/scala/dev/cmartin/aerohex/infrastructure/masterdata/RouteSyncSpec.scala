@@ -23,7 +23,7 @@ object RouteSyncSpec extends ZIOSpecDefault:
     s"""$airline,0,$source,0,$destination,0,,0,320"""
 
   private def findAirportStub(airports: List[Airport]): FindAirportUseCase = new FindAirportUseCase:
-    def findByIata(iata: String): IO[DomainError, Airport]                         =
+    def findByIata(iata: String): IO[DomainError, Airport]             =
       ZIO.fromOption(airports.find(_.iataCode.value == iata)).orElseFail(DomainError.AirportNotFound(iata))
     def findAll(p: Pagination): UIO[List[Airport]]                     =
       ZIO.die(new NotImplementedError("findAll"))
@@ -69,9 +69,9 @@ object RouteSyncSpec extends ZIOSpecDefault:
       val find: FindRouteUseCase = new FindRouteUseCase:
         def findBySegment(origin: IataCode, destination: IataCode): IO[DomainError, RouteWithAirportNames]        =
           ZIO.die(new NotImplementedError("findBySegment"))
-        def findAll(p: Pagination): UIO[List[RouteWithAirportNames]]                                  =
+        def findAll(p: Pagination): UIO[List[RouteWithAirportNames]]                                              =
           ZIO.die(new NotImplementedError("findAll"))
-        def findAllUnbounded: UIO[List[Route]]                                        = state.get
+        def findAllUnbounded: UIO[List[Route]]                                                                    = state.get
         def findByOrigin(origin: IataCode, p: Pagination): IO[DomainError, List[RouteWithAirportNames]]           =
           ZIO.die(new NotImplementedError("findByOrigin"))
         def findByDestination(destination: IataCode, p: Pagination): IO[DomainError, List[RouteWithAirportNames]] =
@@ -135,16 +135,31 @@ object RouteSyncSpec extends ZIOSpecDefault:
       },
       test("deletes an existing route absent from the source") {
         for
-          fixture    <- writeDat(Nil)
-          useCases   <- stubUseCases(List(Route(IataCode("MAD"), IataCode("BCN"), expectedMadBcnDistance)))
+          fixture    <- writeDat(List(row("BCN", "MAD")))
+          useCases   <- stubUseCases(
+                          List(
+                            Route(IataCode("BCN"), IataCode("MAD"), expectedMadBcnDistance),
+                            Route(IataCode("MAD"), IataCode("BCN"), expectedMadBcnDistance)
+                          )
+                        )
           report     <- runSync(fixture, useCases, List(mad, bcn))
           finalState <- useCases.currentState
           _          <- TempDirectory.delete(fixture.dir)
         yield assertTrue(
           report ==
-            SyncReport(created = 0, updated = 0, deleted = 1, unchanged = 0, skippedInvalid = 0, skippedConflict = 0),
-          finalState.isEmpty
+            SyncReport(created = 0, updated = 0, deleted = 1, unchanged = 1, skippedInvalid = 0, skippedConflict = 0),
+          finalState == List(Route(IataCode("BCN"), IataCode("MAD"), expectedMadBcnDistance))
         )
+      },
+      test("aborts without deleting anything when the source yields no valid row") {
+        val stored = Route(IataCode("MAD"), IataCode("BCN"), expectedMadBcnDistance)
+        for
+          fixture    <- writeDat(Nil)
+          useCases   <- stubUseCases(List(stored))
+          result     <- runSync(fixture, useCases, List(mad, bcn)).either
+          finalState <- useCases.currentState
+          _          <- TempDirectory.delete(fixture.dir)
+        yield assertTrue(result.isLeft, finalState == List(stored))
       },
       test("skips a row referencing an unknown airport without aborting the rest of the sync") {
         for

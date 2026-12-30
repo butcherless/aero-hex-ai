@@ -30,6 +30,15 @@ for `DomainError`) and ZIO core (already a dependency) are all this increment ne
   custom typeclass — matches §9's "field-by-field equality on the mapped subset only", since for
   `Country` the case class already contains exactly the mapped fields (`code`, `name`). Revisit if a
   future entity's case class carries fields the source doesn't supply.
+- **A skipped source row protects its stored counterpart** (revised after a code review). The first
+  version deleted every stored key missing from the *valid* rows, so an airline whose country name
+  stopped resolving was deleted although OpenFlights still listed it. `reconcile` now takes
+  `skippedKeys` (rows the source lists but that couldn't be used), and never deletes them. Parsers
+  report the keys they can still read through `ParsedRows`; a row whose own key is missing or
+  malformed can't be matched to a stored one.
+- **A source with no valid row aborts the run** (`requireValidRows` → `NoValidRowsException`): it means
+  a broken download or a changed format, and reconciling against nothing would delete every row.
+  Rejected: a "maximum % deleted" threshold, an arbitrary number that needs tuning per entity.
 - **`apply` never fails the fiber.** Every `create`/`update`/`delete` call is run through a private
   `runLogged` helper (`.foldZIO(error => ZIO.logWarning(...).as(false), _ => ZIO.succeed(true))`); a
   failure is logged at `WARN` with the row/key and the `DomainError`, then counted into
