@@ -56,7 +56,7 @@ final class JwtService(
       .orElseFail(DomainError.InvalidToken("malformed token or bad signature"))
       .flatMap { claim =>
         val now = clock.instant().getEpochSecond
-        if claim.expiration.exists(_ < now) then ZIO.fail(DomainError.TokenExpired)
+        if claim.expiration.exists(_ <= now) then ZIO.fail(DomainError.TokenExpired)
         else if claim.notBefore.exists(_ > now) then ZIO.fail(DomainError.InvalidToken("token not yet valid"))
         else if !claim.issuer.contains(config.issuer) || !claim.audience.exists(_.contains(config.audience))
         then ZIO.fail(DomainError.InvalidToken("issuer or audience mismatch"))

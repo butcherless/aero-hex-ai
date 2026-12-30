@@ -41,6 +41,16 @@ object JwtServiceSpec extends ZIOSpecDefault:
           error <- later.validate(token.value).flip
         yield assertTrue(error == DomainError.TokenExpired)
       },
+      // RFC 7519 §4.1.4: not accepted "on or after" the expiration time.
+      test("validate fails with TokenExpired at the exact second the token expires") {
+        val repo    = fakeRevokedTokenRepo()
+        val issuing = new JwtService(config, repo, clockAt(issuedAt))
+        val expiry  = new JwtService(config, repo, clockAt(issuedAt.plusSeconds(60)))
+        for
+          token  <- issuing.generate("alice")
+          result <- expiry.validate(token.value).either
+        yield assertTrue(result == Left(DomainError.TokenExpired))
+      },
       test("validate succeeds one second before the token expires") {
         val repo    = fakeRevokedTokenRepo()
         val issuing = new JwtService(config, repo, clockAt(issuedAt))
