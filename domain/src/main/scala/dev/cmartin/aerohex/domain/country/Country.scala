@@ -26,11 +26,15 @@ import zio.prelude.{Assertion, Newtype, Validation}
   *     `CountryCode` from data that was already validated once, either by this
   *     same assertion at a previous construction or by having come back out of
   *     the database, and uses `unsafeMake` accordingly).
+  *
+  * The canonical form is uppercase: `validateAll` and `unsafeMake` uppercase
+  * the ASCII letters of what they are given (so `"es"` and `"ES"` are the same
+  * code), while a literal or `make` must already be uppercase.
   */
 object CountryCode extends Newtype[String]:
-  override inline def assertion: Assertion[String] = matches("^[a-zA-Z]{2}$".r)
+  override inline def assertion: Assertion[String] = matches("^[A-Z]{2}$".r)
   extension (c: CountryCode) def value: String     = unwrap(c)
-  def unsafeMake(value: String): CountryCode       = wrap(value)
+  def unsafeMake(value: String): CountryCode       = wrap(FieldValidation.canonical(value))
 
   def validateAll(raw: String): Validation[String, CountryCode] =
     Validation.validateWith(

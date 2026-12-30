@@ -24,11 +24,15 @@ import zio.prelude.{Assertion, Newtype, Validation}
   *     `CreateFlightRequest.toCommand`).
   *   - `FlightCode.unsafeMake(raw)` — for already-trusted data (DB reads,
   *     Tapir-already-validated path params, update paths).
+  *
+  * The canonical form is uppercase: `validateAll` and `unsafeMake` uppercase
+  * the ASCII letters of what they are given (so `"ux9117"` and `"UX9117"` are
+  * the same code), while a literal or `make` must already be uppercase.
   */
 object FlightCode extends Newtype[String]:
-  override inline def assertion: Assertion[String] = matches("^.{1,8}$".r)
+  override inline def assertion: Assertion[String] = matches("^(?!.*[a-z]).{1,8}$".r)
   extension (f: FlightCode) def value: String      = unwrap(f)
-  def unsafeMake(value: String): FlightCode        = wrap(value)
+  def unsafeMake(value: String): FlightCode        = wrap(FieldValidation.canonical(value))
 
   def validateAll(raw: String): Validation[String, FlightCode] =
     Validation.validateWith(

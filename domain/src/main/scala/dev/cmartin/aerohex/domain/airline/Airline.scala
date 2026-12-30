@@ -23,11 +23,15 @@ import zio.prelude.{Assertion, Newtype, Validation}
   *     natural key at a time.
   *   - `AirlineIcaoCode.unsafeMake(raw)` — for already-trusted data (DB reads,
   *     Tapir-already-validated path params, cross-entity reference fields).
+  *
+  * The canonical form is uppercase: `validateAll` and `unsafeMake` uppercase
+  * the ASCII letters of what they are given (so `"ibe"` and `"IBE"` are the
+  * same code), while a literal or `make` must already be uppercase.
   */
 object AirlineIcaoCode extends Newtype[String]:
-  override inline def assertion: Assertion[String] = matches("^[a-zA-Z]{3}$".r)
+  override inline def assertion: Assertion[String] = matches("^[A-Z]{3}$".r)
   extension (i: AirlineIcaoCode) def value: String = unwrap(i)
-  def unsafeMake(value: String): AirlineIcaoCode   = wrap(value)
+  def unsafeMake(value: String): AirlineIcaoCode   = wrap(FieldValidation.canonical(value))
 
   def validateAll(raw: String): Validation[String, AirlineIcaoCode] =
     Validation.validateWith(

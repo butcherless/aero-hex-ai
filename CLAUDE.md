@@ -98,6 +98,9 @@ either way. Four ways to construct, by use case:
 - `.unsafeMake(raw)` — already-trusted data (DB reads, Tapir-already-validated path params,
   cross-entity reference fields).
 
+Codes have one canonical, uppercase form: `.validateAll` and `.unsafeMake` uppercase their input
+(ASCII only), so `mad` and `MAD` are the same airport. Literals and `.make` must already be uppercase.
+
 `.validateAll` is wired only into each type's *owning* entity's create path (`Create<Entity>Request.toCommand`). A reference field on another entity (e.g. `Aircraft.airlineIcao`, `Route.origin`) always uses `unsafeMake`.
 
 `HttpErrorResponse` carries a short `message` and the full `errors: List[String]`. Tapir's length `Validator`s (kept for OpenAPI bounds) reject wrong-length bodies before `toCommand` runs, so full multi-rule accumulation is only exercised against `.validateAll` in `domain`'s tests (e.g. `CountryCodeSpec`).

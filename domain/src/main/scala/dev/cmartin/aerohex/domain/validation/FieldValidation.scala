@@ -27,3 +27,9 @@ private[domain] object FieldValidation:
   // match regardless of length.
   def singleLine(field: String, raw: String): Validation[String, String] =
     Validation.fromPredicateWith(s"$field must not contain a newline")(raw)(!_.exists(c => c == '\n' || c == '\r'))
+
+  // The one stored and compared form of a code: BR-05/BR-06/BR-18 uniqueness must not depend on
+  // how the letters were typed. Only ASCII letters change — `toUpperCase` can also change the
+  // length ("ß" becomes "SS") — which is what V21__uppercase_natural_keys.sql does to stored rows.
+  def canonical(raw: String): String =
+    raw.map(c => if c >= 'a' && c <= 'z' then c.toUpper else c)

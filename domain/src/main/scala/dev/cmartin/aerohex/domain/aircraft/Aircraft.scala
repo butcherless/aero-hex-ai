@@ -24,11 +24,15 @@ import zio.prelude.{Assertion, Newtype, Validation}
   *     `CreateAircraftRequest.toCommand`).
   *   - `Registration.unsafeMake(raw)` — for already-trusted data (DB reads,
   *     Tapir-already-validated path params).
+  *
+  * The canonical form is uppercase: `validateAll` and `unsafeMake` uppercase
+  * the ASCII letters of what they are given (so `"ec-mig"` and `"EC-MIG"` are
+  * the same code), while a literal or `make` must already be uppercase.
   */
 object Registration extends Newtype[String]:
-  override inline def assertion: Assertion[String] = matches("^.{1,10}$".r)
+  override inline def assertion: Assertion[String] = matches("^(?!.*[a-z]).{1,10}$".r)
   extension (r: Registration) def value: String    = unwrap(r)
-  def unsafeMake(value: String): Registration      = wrap(value)
+  def unsafeMake(value: String): Registration      = wrap(FieldValidation.canonical(value))
 
   def validateAll(raw: String): Validation[String, Registration] =
     Validation.validateWith(

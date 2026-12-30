@@ -19,11 +19,15 @@ import zio.prelude.{Assertion, Newtype, Validation}
   *   - `IataCode.unsafeMake(raw)` — for already-trusted data (DB reads,
   *     Tapir-already-validated path params, cross-entity reference fields such
   *     as `Route.origin`/`Route.destination`).
+  *
+  * The canonical form is uppercase: `validateAll` and `unsafeMake` uppercase
+  * the ASCII letters of what they are given (so `"mad"` and `"MAD"` are the
+  * same code), while a literal or `make` must already be uppercase.
   */
 object IataCode extends Newtype[String]:
-  override inline def assertion: Assertion[String] = matches("^[a-zA-Z]{3}$".r)
+  override inline def assertion: Assertion[String] = matches("^[A-Z]{3}$".r)
   extension (i: IataCode) def value: String        = unwrap(i)
-  def unsafeMake(value: String): IataCode          = wrap(value)
+  def unsafeMake(value: String): IataCode          = wrap(FieldValidation.canonical(value))
 
   def validateAll(raw: String): Validation[String, IataCode] =
     Validation.validateWith(
@@ -49,11 +53,15 @@ type IataCode = IataCode.Type
   *     `CreateAirportRequest.toCommand`).
   *   - `AirportIcaoCode.unsafeMake(raw)` — for already-trusted data (DB reads,
   *     Tapir-already-validated path params).
+  *
+  * The canonical form is uppercase: `validateAll` and `unsafeMake` uppercase
+  * the ASCII letters of what they are given (so `"lemd"` and `"LEMD"` are the
+  * same code), while a literal or `make` must already be uppercase.
   */
 object AirportIcaoCode extends Newtype[String]:
-  override inline def assertion: Assertion[String] = matches("^[a-zA-Z]{4}$".r)
+  override inline def assertion: Assertion[String] = matches("^[A-Z]{4}$".r)
   extension (i: AirportIcaoCode) def value: String = unwrap(i)
-  def unsafeMake(value: String): AirportIcaoCode   = wrap(value)
+  def unsafeMake(value: String): AirportIcaoCode   = wrap(FieldValidation.canonical(value))
 
   def validateAll(raw: String): Validation[String, AirportIcaoCode] =
     Validation.validateWith(
