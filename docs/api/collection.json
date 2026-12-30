@@ -16728,6 +16728,2076 @@
         }
       ],
       "description": "Full create → read → update → verify → delete → verify-gone chain for the Aircraft resource, including its two-level Country → Airline FK dependency chain. Run steps in order; aircraftRegistration is propagated automatically via environment variables."
+    },
+    {
+      "id": "0aa4e800-547d-4a7a-bf4d-c511185f068c",
+      "name": "E2E — Route create and search flow",
+      "description": "Creates routes and finds them by origin, by destination and by both, plus the rejected cases. Run steps in order. The API can't delete a route, nor an airport that has one, so this folder leaves its data behind: run it on a disposable database, as the run-e2e-tests skill does.",
+      "item": [
+        {
+          "id": "6e63348c-6013-4ba4-acd6-4bbec95cd097",
+          "name": "1. Create country dependency",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "countries"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "description": "Creates AQ, used only by this folder.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"AQ\",\n  \"name\": \"Antarctica\"\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 Created', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test('code is AQ', () => pm.expect(body.code).to.eql('AQ'));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "id": "f37072b0-f943-4322-8609-feb4838d67b0",
+          "name": "2. Create origin airport",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "airports"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "description": "Creates ZRA, the origin airport.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"iata\": \"ZRA\",\n  \"icaoCode\": \"ZZRA\",\n  \"name\": \"Antarctica North\",\n  \"city\": \"Test City\",\n  \"countryCode\": \"AQ\",\n  \"latitude\": -70.5,\n  \"longitude\": 10.5\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 Created', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test('iata is ZRA', () => pm.expect(body.iata).to.eql('ZRA'));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "id": "e8b5baed-d90d-40ae-8516-b1fea559af7e",
+          "name": "3. Create destination airport",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "airports"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "description": "Creates ZRB, the destination airport.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"iata\": \"ZRB\",\n  \"icaoCode\": \"ZZRB\",\n  \"name\": \"Antarctica South\",\n  \"city\": \"Test City\",\n  \"countryCode\": \"AQ\",\n  \"latitude\": -80.5,\n  \"longitude\": 10.5\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 Created', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test('iata is ZRB', () => pm.expect(body.iata).to.eql('ZRB'));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "id": "77311fab-63af-49dc-a56e-6dec44ef5805",
+          "name": "4. Create route",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "routes"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "description": "Creates ZRA → ZRB.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"originIata\": \"ZRA\",\n  \"destinationIata\": \"ZRB\",\n  \"distanceKm\": 1112\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 Created', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test('origin is ZRA', () => pm.expect(body.originIata).to.eql('ZRA'));",
+                  "pm.test('destination is ZRB', () => pm.expect(body.destinationIata).to.eql('ZRB'));",
+                  "pm.test('distance matches', () => pm.expect(body.distanceKm).to.eql(1112));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "id": "9183d0d8-d375-4c48-8c2b-d98e3e556482",
+          "name": "5. Create the return route",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "routes"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "description": "Creates ZRB → ZRA: the opposite direction is a different route.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"originIata\": \"ZRB\",\n  \"destinationIata\": \"ZRA\",\n  \"distanceKm\": 1112\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 Created', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test('origin is ZRB', () => pm.expect(body.originIata).to.eql('ZRB'));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "id": "20509428-7bbe-46f2-b621-2fe635fb8794",
+          "name": "6. Search by origin",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "routes"
+              ],
+              "query": [
+                {
+                  "key": "origin",
+                  "value": "ZRA"
+                }
+              ],
+              "variable": []
+            },
+            "description": "Only the route that departs from ZRA.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('only ZRA-ZRB', () => pm.expect(body.map(r => r.originIata + '-' + r.destinationIata)).to.eql(['ZRA-ZRB']));",
+                  "pm.test('includes the airport names', () => pm.expect([body[0].originAirportName, body[0].destinationAirportName]).to.eql(['Antarctica North', 'Antarctica South']));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "id": "0c97885a-0d07-4076-a2b9-c0ecdf1d1903",
+          "name": "7. Search by destination",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "routes"
+              ],
+              "query": [
+                {
+                  "key": "destination",
+                  "value": "ZRA"
+                }
+              ],
+              "variable": []
+            },
+            "description": "Only the route that arrives at ZRA.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('only ZRB-ZRA', () => pm.expect(body.map(r => r.originIata + '-' + r.destinationIata)).to.eql(['ZRB-ZRA']));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "id": "6a69d3bb-3c81-4540-a99d-70f81142b953",
+          "name": "8. Search by origin and destination",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "routes"
+              ],
+              "query": [
+                {
+                  "key": "origin",
+                  "value": "ZRB"
+                },
+                {
+                  "key": "destination",
+                  "value": "ZRA"
+                }
+              ],
+              "variable": []
+            },
+            "description": "Both filters together.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('only ZRB-ZRA', () => pm.expect(body.map(r => r.originIata + '-' + r.destinationIata)).to.eql(['ZRB-ZRA']));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "id": "d2ea69d8-801f-4f09-8893-ba8940bc5942",
+          "name": "9. Second page of one route",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "routes"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "2"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "1"
+                }
+              ],
+              "variable": []
+            },
+            "description": "Pages of one route, ordered by origin: the second one has ZRB-ZRA.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('only ZRB-ZRA', () => pm.expect(body.map(r => r.originIata + '-' + r.destinationIata)).to.eql(['ZRB-ZRA']));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "id": "dce04d14-8b14-4257-bc5c-4e7a4bfa213a",
+          "name": "10. Duplicate route (expect 409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "routes"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "description": "ZRA → ZRB already exists.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"originIata\": \"ZRA\",\n  \"destinationIata\": \"ZRB\",\n  \"distanceKm\": 900\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('409 Conflict', () => pm.response.to.have.status(409));",
+                  "const body = pm.response.json();",
+                  "pm.test('common error body', () => { pm.expect(body.message).to.be.a('string').and.not.empty; pm.expect(body.errors).to.be.an('array').and.not.empty; });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "id": "27e4f891-4250-41f1-97a5-274c1c57c572",
+          "name": "11. Same origin and destination (expect 400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "routes"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "description": "A route needs two different airports.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"originIata\": \"ZRA\",\n  \"destinationIata\": \"ZRA\",\n  \"distanceKm\": 10\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 Bad Request', () => pm.response.to.have.status(400));",
+                  "const body = pm.response.json();",
+                  "pm.test('common error body', () => { pm.expect(body.message).to.be.a('string').and.not.empty; pm.expect(body.errors).to.be.an('array').and.not.empty; });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "id": "d1c9c47f-bbf3-4a09-a65b-9c34321a419e",
+          "name": "12. Distance not positive (expect 400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "routes"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "description": "A distance has to be greater than zero.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"originIata\": \"ZRA\",\n  \"destinationIata\": \"ZRB\",\n  \"distanceKm\": 0\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 Bad Request', () => pm.response.to.have.status(400));",
+                  "const body = pm.response.json();",
+                  "pm.test('common error body', () => { pm.expect(body.message).to.be.a('string').and.not.empty; pm.expect(body.errors).to.be.an('array').and.not.empty; });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "id": "b92541c4-f741-4a9f-8cf9-7a2b46e76ebb",
+          "name": "13. Unknown airport (expect 404)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "routes"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "description": "ZRX doesn't exist.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"originIata\": \"ZRA\",\n  \"destinationIata\": \"ZRX\",\n  \"distanceKm\": 100\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404 Not Found', () => pm.response.to.have.status(404));",
+                  "const body = pm.response.json();",
+                  "pm.test('common error body', () => { pm.expect(body.message).to.be.a('string').and.not.empty; pm.expect(body.errors).to.be.an('array').and.not.empty; });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "id": "2d555b37-94c1-4c96-8e5d-aada54612fda",
+          "name": "14. Delete an airport with routes (expect 409)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "airports",
+                "ZRA"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "description": "An airport used by a route can't be deleted.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('409 Conflict', () => pm.response.to.have.status(409));",
+                  "const body = pm.response.json();",
+                  "pm.test('common error body', () => { pm.expect(body.message).to.be.a('string').and.not.empty; pm.expect(body.errors).to.be.an('array').and.not.empty; });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "id": "45dd5a35-2232-4871-985b-e8652b6bbf05",
+      "name": "E2E — Flight CRUD lifecycle",
+      "description": "Full create → read → list → update → verify → delete → verify-gone chain for the Flight resource, including its Airport and Airline dependencies, plus the rejected cases. Run steps in order. Cleans up after itself.",
+      "item": [
+        {
+          "id": "aa56b810-b40d-4102-88d5-d3b62fefe24d",
+          "name": "1. Create country dependency",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "countries"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "description": "Creates SJ, used only by this folder.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"SJ\",\n  \"name\": \"Svalbard and Jan Mayen\"\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 Created', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test('code is SJ', () => pm.expect(body.code).to.eql('SJ'));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "id": "87117346-d7ff-4f0c-b9e8-40048cc15fd6",
+          "name": "2. Create origin airport",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "airports"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "description": "Creates ZFA, the origin airport.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"iata\": \"ZFA\",\n  \"icaoCode\": \"ZZFA\",\n  \"name\": \"Svalbard Test Airport\",\n  \"city\": \"Test City\",\n  \"countryCode\": \"SJ\",\n  \"latitude\": 78.2,\n  \"longitude\": 10.5\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 Created', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test('iata is ZFA', () => pm.expect(body.iata).to.eql('ZFA'));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "id": "8eb078f2-52e6-420d-9c6e-07de52916b87",
+          "name": "3. Create destination airport",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "airports"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "description": "Creates ZFB, the destination airport.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"iata\": \"ZFB\",\n  \"icaoCode\": \"ZZFB\",\n  \"name\": \"Jan Mayen Test Airport\",\n  \"city\": \"Test City\",\n  \"countryCode\": \"SJ\",\n  \"latitude\": 70.9,\n  \"longitude\": 10.5\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 Created', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test('iata is ZFB', () => pm.expect(body.iata).to.eql('ZFB'));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "id": "ef1a3d7c-992d-45a7-a454-da98597a3519",
+          "name": "4. Create airline dependency",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "airlines"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "description": "Creates ZFL, the airline that operates the flight.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"icao\": \"ZFL\",\n  \"name\": \"Svalbard Test Airways\",\n  \"alias\": null,\n  \"callsign\": \"SVALTEST\",\n  \"countryCode\": \"SJ\"\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 Created', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test('icao is ZFL', () => pm.expect(body.icao).to.eql('ZFL'));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "id": "26648e9f-d7af-44ca-907c-9bb301f37bc3",
+          "name": "5. Create flight",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "flights"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "description": "Creates ZF1001 from ZFA to ZFB.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"ZF1001\",\n  \"alias\": \"ZFL1001\",\n  \"schedDeparture\": \"07:05\",\n  \"schedArrival\": \"08:55\",\n  \"originIata\": \"ZFA\",\n  \"destinationIata\": \"ZFB\",\n  \"airlineIcao\": \"ZFL\"\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 Created', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test('code is ZF1001', () => pm.expect(body.code).to.eql('ZF1001'));",
+                  "pm.test('departure matches', () => pm.expect(body.schedDeparture).to.eql('07:05'));",
+                  "pm.test('Location points to the flight', () => pm.expect(pm.response.headers.get('Location')).to.eql('/api/v1/flights/ZF1001'));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "id": "7336b32d-bb1e-4dd4-8f9b-a565c6186802",
+          "name": "6. Get by code",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "flights",
+                "ZF1001"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "description": "Reads the flight created before.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('body matches what was sent', () => pm.expect(body).to.eql({'code': 'ZF1001', 'alias': 'ZFL1001', 'schedDeparture': '07:05', 'schedArrival': '08:55', 'originIata': 'ZFA', 'destinationIata': 'ZFB', 'airlineIcao': 'ZFL'}));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "id": "81ef0389-fdb4-43be-aa5f-c756cba43829",
+          "name": "7. Get by lowercase code",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "flights",
+                "zf1001"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "description": "Codes are the same in any case.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('code is ZF1001', () => pm.expect(body.code).to.eql('ZF1001'));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "id": "4c43de3f-4ba6-4442-83c3-10423ead89c3",
+          "name": "8. Get the airline of the flight",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "flights",
+                "ZF1001",
+                "airline"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "description": "The airline that operates the flight.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('icao is ZFL', () => pm.expect(body.icao).to.eql('ZFL'));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "id": "a44a09a1-3872-4346-b236-3427fa18f5fe",
+          "name": "9. List the flights of the airline",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "airlines",
+                "ZFL",
+                "flights"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "description": "The only flight of the airline.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('only ZF1001', () => pm.expect(body.map(f => f.code)).to.eql(['ZF1001']));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "id": "03752b02-2140-49fe-944f-492ad8f0ec7d",
+          "name": "10. Duplicate flight (expect 409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "flights"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "description": "ZF1001 already exists.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"ZF1001\",\n  \"alias\": \"ZFL1001\",\n  \"schedDeparture\": \"07:05\",\n  \"schedArrival\": \"08:55\",\n  \"originIata\": \"ZFA\",\n  \"destinationIata\": \"ZFB\",\n  \"airlineIcao\": \"ZFL\"\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('409 Conflict', () => pm.response.to.have.status(409));",
+                  "const body = pm.response.json();",
+                  "pm.test('common error body', () => { pm.expect(body.message).to.be.a('string').and.not.empty; pm.expect(body.errors).to.be.an('array').and.not.empty; });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "id": "3bd985cd-e713-4a2b-a8e9-e8974d1d7e43",
+          "name": "11. Malformed time (expect 400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "flights"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "description": "A time that doesn't exist is the client's error.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"ZF1002\",\n  \"alias\": \"ZFL1001\",\n  \"schedDeparture\": \"25:99\",\n  \"schedArrival\": \"08:55\",\n  \"originIata\": \"ZFA\",\n  \"destinationIata\": \"ZFB\",\n  \"airlineIcao\": \"ZFL\"\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 Bad Request', () => pm.response.to.have.status(400));",
+                  "const body = pm.response.json();",
+                  "pm.test('common error body', () => { pm.expect(body.message).to.be.a('string').and.not.empty; pm.expect(body.errors).to.be.an('array').and.not.empty; });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "id": "aa6faf8e-abbe-483d-adfe-d485ae6ef16f",
+          "name": "12. Unknown airport (expect 404)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "flights"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "description": "ZFX doesn't exist.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"ZF1002\",\n  \"alias\": \"ZFL1001\",\n  \"schedDeparture\": \"07:05\",\n  \"schedArrival\": \"08:55\",\n  \"originIata\": \"ZFX\",\n  \"destinationIata\": \"ZFB\",\n  \"airlineIcao\": \"ZFL\"\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404 Not Found', () => pm.response.to.have.status(404));",
+                  "const body = pm.response.json();",
+                  "pm.test('common error body', () => { pm.expect(body.message).to.be.a('string').and.not.empty; pm.expect(body.errors).to.be.an('array').and.not.empty; });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "id": "ef9c17ec-9b24-4826-9e2b-003f95e69183",
+          "name": "13. Update departure and alias",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "flights",
+                "ZF1001"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "description": "Moves the departure and removes the alias.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"alias\": null,\n  \"schedDeparture\": \"06:30\",\n  \"schedArrival\": \"08:55\",\n  \"originIata\": \"ZFA\",\n  \"destinationIata\": \"ZFB\",\n  \"airlineIcao\": \"ZFL\"\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('departure updated', () => pm.expect(body.schedDeparture).to.eql('06:30'));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "id": "51dbecbf-064d-4057-aa2c-be114e9914e0",
+          "name": "14. Verify the update",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "flights",
+                "ZF1001"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "description": "Reads the flight again.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('departure matches updated', () => pm.expect(body.schedDeparture).to.eql('06:30'));",
+                  "pm.test('alias was removed', () => pm.expect(body.alias).to.eql(null));",
+                  "pm.test('arrival did not change', () => pm.expect(body.schedArrival).to.eql('08:55'));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "id": "1b131c58-4206-4a59-b44e-298b49f7d89a",
+          "name": "15. Delete flight",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "flights",
+                "ZF1001"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "description": "Deletes the flight.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('204 No Content', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "id": "2e486cfc-87a9-4fdc-ad01-4cc5d6b0207d",
+          "name": "16. Verify deletion (expect 404)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "flights",
+                "ZF1001"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "description": "The flight is gone.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404 Not Found', () => pm.response.to.have.status(404));",
+                  "const body = pm.response.json();",
+                  "pm.test('common error body', () => { pm.expect(body.message).to.be.a('string').and.not.empty; pm.expect(body.errors).to.be.an('array').and.not.empty; });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "id": "2c70dd1b-51b6-4411-8d61-30f117c3eca7",
+          "name": "17. Cleanup airline dependency",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "airlines",
+                "ZFL"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "description": "Deletes ZFL.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('204 No Content', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "id": "dff41a3f-ce9e-43db-bf71-05b1a2ece030",
+          "name": "18. Cleanup origin airport",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "airports",
+                "ZFA"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "description": "Deletes ZFA.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('204 No Content', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "id": "250bbdeb-03f1-4d54-ad6e-1c6e60c4c01a",
+          "name": "19. Cleanup destination airport",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "airports",
+                "ZFB"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "description": "Deletes ZFB.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('204 No Content', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "id": "25ba8a77-10bf-4428-a500-c373968e3951",
+          "name": "20. Cleanup country dependency",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "countries",
+                "SJ"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "description": "Deletes SJ.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('204 No Content', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
     }
   ],
   "event": [
