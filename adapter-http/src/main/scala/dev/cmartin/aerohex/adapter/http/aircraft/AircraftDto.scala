@@ -1,5 +1,6 @@
 package dev.cmartin.aerohex.adapter.http.aircraft
 
+import dev.cmartin.aerohex.adapter.http.common.SchemaModifiers
 import dev.cmartin.aerohex.domain.aircraft.{Aircraft, Registration}
 import dev.cmartin.aerohex.domain.aircraft.{CreateAircraftCommand, UpdateAircraftCommand}
 import dev.cmartin.aerohex.domain.airline.AirlineIcaoCode
@@ -68,11 +69,10 @@ object CreateAircraftRequest {
     .modify(_.typeCode)(
       _.description("ICAO aircraft type designator.").validate(Validator.minLength(1)).encodedExample("B788")
     )
-    .modify(_.description)(
-      _.description("Common/marketing name of the aircraft type.")
-        .validate(Validator.minLength(1))
-        .encodedExample("Airbus A330-900")
-    )
+    .modify(_.description)(SchemaModifiers.requiredText(
+      "Common/marketing name of the aircraft type.",
+      "Airbus A330-900"
+    ))
     .modify(_.airlineIcao)(airlineIcaoSchema)
 }
 
@@ -91,10 +91,9 @@ object UpdateAircraftRequest {
     .modify(_.typeCode)(
       _.description("ICAO aircraft type designator.").validate(Validator.minLength(1)).encodedExample("B788")
     )
-    .modify(_.description)(
-      _.description("Common/marketing name of the aircraft type.")
-        .validate(Validator.minLength(1))
-        .encodedExample("Airbus A330-900")
-    )
+    .modify(_.description)(SchemaModifiers.requiredText(
+      "Common/marketing name of the aircraft type.",
+      "Airbus A330-900"
+    ))
     .modify(_.airlineIcao)(airlineIcaoSchema)
 }

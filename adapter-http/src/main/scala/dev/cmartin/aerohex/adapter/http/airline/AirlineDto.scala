@@ -72,9 +72,7 @@ object CreateAirlineRequest {
 
   given Schema[CreateAirlineRequest] = Schema.derived[CreateAirlineRequest]
     .modify(_.icao)(icaoSchema)
-    .modify(_.name)(
-      _.description("Full airline name.").validate(Validator.minLength(1)).encodedExample("Iberia")
-    )
+    .modify(_.name)(SchemaModifiers.requiredText("Full airline name.", "Iberia"))
     .modify(_.alias)(_.description("Alternative commercial name, if any.").encodedExample("Vueling"))
     .modify(_.callsign)(_.description("Radiotelephony callsign, if any.").encodedExample("IBERIA"))
     .modify(_.countryCode)(SchemaModifiers.countryCode)
@@ -101,9 +99,7 @@ object UpdateAirlineRequest {
     )
 
   given Schema[UpdateAirlineRequest] = Schema.derived[UpdateAirlineRequest]
-    .modify(_.name)(
-      _.description("Full airline name.").validate(Validator.minLength(1)).encodedExample("Iberia")
-    )
+    .modify(_.name)(SchemaModifiers.requiredText("Full airline name.", "Iberia"))
     .modify(_.alias)(_.description("Alternative commercial name, if any.").encodedExample("Vueling"))
     .modify(_.callsign)(_.description("Radiotelephony callsign, if any.").encodedExample("IBERIA"))
     .modify(_.countryCode)(SchemaModifiers.countryCode)

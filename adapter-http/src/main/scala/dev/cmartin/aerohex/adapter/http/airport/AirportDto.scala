@@ -91,14 +91,8 @@ object CreateAirportRequest {
   given Schema[CreateAirportRequest] = Schema.derived[CreateAirportRequest]
     .modify(_.iata)(iataSchema)
     .modify(_.icaoCode)(icaoCodeSchema)
-    .modify(_.name)(
-      _.description("Full airport name.")
-        .validate(Validator.minLength(1))
-        .encodedExample("Adolfo Suárez Madrid-Barajas")
-    )
-    .modify(_.city)(
-      _.description("City served by the airport.").validate(Validator.minLength(1)).encodedExample("Madrid")
-    )
+    .modify(_.name)(SchemaModifiers.requiredText("Full airport name.", "Adolfo Suárez Madrid-Barajas"))
+    .modify(_.city)(SchemaModifiers.requiredText("City served by the airport.", "Madrid"))
     .modify(_.countryCode)(SchemaModifiers.countryCode)
     .modify(_.latitude)(latitudeSchema)
     .modify(_.longitude)(longitudeSchema)
@@ -133,14 +127,8 @@ object UpdateAirportRequest {
         .validate(Validator.pattern(CodePatterns.alpha4))
         .encodedExample("LEMD")
     )
-    .modify(_.name)(
-      _.description("Full airport name.")
-        .validate(Validator.minLength(1))
-        .encodedExample("Adolfo Suárez Madrid-Barajas")
-    )
-    .modify(_.city)(
-      _.description("City served by the airport.").validate(Validator.minLength(1)).encodedExample("Madrid")
-    )
+    .modify(_.name)(SchemaModifiers.requiredText("Full airport name.", "Adolfo Suárez Madrid-Barajas"))
+    .modify(_.city)(SchemaModifiers.requiredText("City served by the airport.", "Madrid"))
     .modify(_.countryCode)(SchemaModifiers.countryCode)
     .modify(_.latitude)(latitudeSchema)
     .modify(_.longitude)(longitudeSchema)

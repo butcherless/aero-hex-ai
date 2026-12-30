@@ -89,11 +89,11 @@ type AirportIcaoCode = AirportIcaoCode.Type
   * @param name
   *   the airport's full name (e.g. `"Adolfo Suárez Madrid–Barajas Airport"`).
   *   Must not be blank in practice (BR-14), enforced only at the HTTP write
-  *   boundary (`Validator.minLength(1)`), not by this type.
+  *   boundary (`SchemaModifiers.requiredText`), not by this type.
   * @param city
   *   the city the airport serves (e.g. `"Madrid"`). Must not be blank in
   *   practice (BR-14), enforced only at the HTTP write boundary
-  *   (`Validator.minLength(1)`), not by this type.
+  *   (`SchemaModifiers.requiredText`), not by this type.
   * @param latitude
   *   the airport's reference point latitude in decimal degrees (WGS84,
   *   `-90`..`90`), used to compute inter-airport distances (see

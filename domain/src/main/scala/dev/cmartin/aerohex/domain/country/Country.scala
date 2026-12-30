@@ -76,6 +76,6 @@ type CountryCode = CountryCode.Type
   * @param name
   *   the country's full name (e.g. `"Spain"`). Must not be blank in practice
   *   (BR-14), but that rule is enforced only at the HTTP write boundary
-  *   (`Validator.minLength(1)` on create/update DTOs), not by this type.
+  *   (`SchemaModifiers.requiredText` on create/update DTOs), not by this type.
   */
 case class Country(code: CountryCode, name: String)

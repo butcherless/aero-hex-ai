@@ -10,3 +10,11 @@ object SchemaModifiers:
     .validate(Validator.maxLength(2))
     .validate(Validator.pattern(CodePatterns.alpha2))
     .encodedExample("ES")
+
+  // BR-14: a required text can't be empty or only whitespace. The rule is a pattern, not a custom
+  // validator, so that it shows up in the OpenAPI spec.
+  def requiredText(description: String, example: String): Schema[String] => Schema[String] =
+    _.description(description)
+      .validate(Validator.minLength(1))
+      .validate(Validator.pattern("""(?!\s*$)[\s\S]*"""))
+      .encodedExample(example)

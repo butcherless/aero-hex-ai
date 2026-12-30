@@ -1,5 +1,6 @@
 package dev.cmartin.aerohex.adapter.http.country
 
+import dev.cmartin.aerohex.adapter.http.common.SchemaModifiers
 import dev.cmartin.aerohex.domain.country.{Country, CountryCode}
 import dev.cmartin.aerohex.domain.country.{CreateCountryCommand, UpdateCountryCommand}
 import dev.cmartin.aerohex.domain.error.DomainError
@@ -40,7 +41,7 @@ object CreateCountryRequest {
         .validate(Validator.maxLength(2))
         .encodedExample("ES")
     )
-    .modify(_.name)(_.description("Full country name.").validate(Validator.minLength(1)).encodedExample("Spain"))
+    .modify(_.name)(SchemaModifiers.requiredText("Full country name.", "Spain"))
 }
 
 case class UpdateCountryRequest(name: String) derives Codec.AsObject
@@ -50,7 +51,5 @@ object UpdateCountryRequest {
     UpdateCountryCommand(CountryCode.unsafeMake(code), req.name)
 
   given Schema[UpdateCountryRequest] = Schema.derived[UpdateCountryRequest]
-    .modify(_.name)(
-      _.description("Full country name.").validate(Validator.minLength(1)).encodedExample("Kingdom of Spain")
-    )
+    .modify(_.name)(SchemaModifiers.requiredText("Full country name.", "Kingdom of Spain"))
 }

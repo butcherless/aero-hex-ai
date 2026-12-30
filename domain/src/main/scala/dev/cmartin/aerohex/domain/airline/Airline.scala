@@ -53,7 +53,7 @@ type AirlineIcaoCode = AirlineIcaoCode.Type
   * @param name
   *   the airline's full name (e.g. `"Iberia"`). Must not be blank in practice
   *   (BR-14), enforced only at the HTTP write boundary
-  *   (`Validator.minLength(1)`), not by this type.
+  *   (`SchemaModifiers.requiredText`), not by this type.
   * @param alias
   *   an alternative commercial name the airline is commonly known by (e.g.
   *   `"Vueling"` for an airline whose registered name differs), if any. Plain
