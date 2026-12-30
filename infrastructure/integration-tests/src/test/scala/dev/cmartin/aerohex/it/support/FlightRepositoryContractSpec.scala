@@ -107,6 +107,29 @@ object FlightRepositoryContractSpec:
         found  <- repo.findAirlineByCode(FlightCode("OA1234"))
       yield assertTrue(found.contains(airline))
     },
+    test("findAirlineByCode returns every field of the airline, optional ones included") {
+      val iberia = Airline(AirlineIcaoCode("IBE"), "Iberia", Some("Iberia LAE"), Some("IBERIA"), Some("IB"))
+      for
+        _        <- seedCountry("AD", "Andorra")
+        _        <- seedAirport("LEU", "LESU", "La Seu", "La Seu d'Urgell", "AD")
+        _        <- seedAirport("ALV", "LEAN", "Heliport", "Andorra la Vella", "AD")
+        airlines <- ZIO.service[AirlineRepository]
+        _        <- airlines.save(iberia, CountryCode("AD"))
+        repo     <- ZIO.service[FlightRepository]
+        _        <- repo.save(
+                      Flight(
+                        FlightCode("IB1234"),
+                        None,
+                        LocalTime.of(11, 0),
+                        LocalTime.of(12, 0),
+                        IataCode("LEU"),
+                        IataCode("ALV"),
+                        AirlineIcaoCode("IBE")
+                      )
+                    )
+        found    <- repo.findAirlineByCode(FlightCode("IB1234"))
+      yield assertTrue(found.contains(iberia))
+    },
     test("findAirlineByCode returns None for an unknown flight code") {
       for
         repo  <- ZIO.service[FlightRepository]

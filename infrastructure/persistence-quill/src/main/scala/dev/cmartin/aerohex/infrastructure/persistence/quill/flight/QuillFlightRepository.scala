@@ -29,13 +29,14 @@ final class QuillFlightRepository(dataSource: DataSource) extends FlightReposito
   )
 
   // Full airline row, not QuillAirlineIdResolver's AirlineRef (id/icaoCode only) —
-  // findAirlineByCode needs to materialize a complete Airline, including name/alias/callsign.
+  // findAirlineByCode needs to materialize a complete Airline, including name/alias/callsign/iata.
   private case class AirlineRow(
       id: Long,
       icaoCode: String,
       name: String,
       alias: Option[String],
-      callsign: Option[String]
+      callsign: Option[String],
+      iataCode: Option[String]
   )
 
   protected val ctx = new Quill.Postgres(SnakeCase, dataSource)
@@ -113,7 +114,9 @@ final class QuillFlightRepository(dataSource: DataSource) extends FlightReposito
           l <- querySchema[AirlineRow]("airlines").join(l => l.id == f.airlineId)
         } yield l
       })
-      .map(_.headOption.map(l => Airline(AirlineIcaoCode.unsafeMake(l.icaoCode), l.name, l.alias, l.callsign)))
+      .map(_.headOption.map(l =>
+        Airline(AirlineIcaoCode.unsafeMake(l.icaoCode), l.name, l.alias, l.callsign, l.iataCode)
+      ))
       .orDie
 
   override def save(flight: Flight): IO[DomainError, Flight] =
