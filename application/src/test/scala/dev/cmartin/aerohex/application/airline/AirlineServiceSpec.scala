@@ -76,8 +76,8 @@ object AirlineServiceSpec extends ZIOSpecDefault:
           yield assertTrue(result == List(iberia, vueling))
         },
         test("searchByName delegates to the repository unchanged") {
-          val repo = stubAirlineRepo(onSearchByName = _ => ZIO.succeed(List(iberia)))
-          for result <- new FindAirlineService(repo).searchByName("Iberia")
+          val repo = stubAirlineRepo(onSearchByName = (_, _) => ZIO.succeed(List(iberia)))
+          for result <- new FindAirlineService(repo).searchByName("Iberia", Pagination(page = 1, pageSize = 20))
           yield assertTrue(result == List(iberia))
         }
       ),

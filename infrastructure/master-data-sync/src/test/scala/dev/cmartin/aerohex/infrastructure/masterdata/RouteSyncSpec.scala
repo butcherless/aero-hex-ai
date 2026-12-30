@@ -30,7 +30,7 @@ object RouteSyncSpec extends ZIOSpecDefault:
     def findAllUnbounded: UIO[List[Airport]]                           = ZIO.succeed(airports)
     def findAllUnboundedWithCountry: UIO[List[(Airport, CountryCode)]] =
       ZIO.die(new NotImplementedError("findAllUnboundedWithCountry"))
-    def searchByName(q: String): UIO[List[Airport]]                    =
+    def searchByName(q: String, p: Pagination): UIO[List[Airport]]     =
       ZIO.die(new NotImplementedError("searchByName"))
 
   private final case class StubUseCases(

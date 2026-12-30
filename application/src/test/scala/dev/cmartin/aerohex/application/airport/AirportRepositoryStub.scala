@@ -21,7 +21,7 @@ private[application] object AirportRepositoryStub:
       ZIO.die(new NotImplementedError("findAllUnbounded"))
     def findAllUnboundedWithCountry: UIO[List[(Airport, CountryCode)]]               =
       ZIO.die(new NotImplementedError("findAllUnboundedWithCountry"))
-    def searchByName(q: String): UIO[List[Airport]]                                  =
+    def searchByName(q: String, p: Pagination): UIO[List[Airport]]                   =
       ZIO.die(new NotImplementedError("searchByName"))
     def findByCountry(c: CountryCode, p: Pagination): IO[DomainError, List[Airport]] =
       ZIO.die(new NotImplementedError("findByCountry"))
@@ -40,7 +40,7 @@ private[application] object AirportRepositoryStub:
       onFindAllUnbounded: UIO[List[Airport]] = unimplementedAirportRepo.findAllUnbounded,
       onFindAllUnboundedWithCountry: UIO[List[(Airport, CountryCode)]] =
         unimplementedAirportRepo.findAllUnboundedWithCountry,
-      onSearchByName: String => UIO[List[Airport]] = unimplementedAirportRepo.searchByName,
+      onSearchByName: (String, Pagination) => UIO[List[Airport]] = unimplementedAirportRepo.searchByName,
       onFindByCountry: (CountryCode, Pagination) => IO[DomainError, List[Airport]] =
         unimplementedAirportRepo.findByCountry,
       onFindCountryByIata: IataCode => IO[DomainError, Option[Country]] = unimplementedAirportRepo.findCountryByIata,
@@ -52,7 +52,7 @@ private[application] object AirportRepositoryStub:
     def findAll(p: Pagination): UIO[List[Airport]]                                   = onFindAll(p)
     def findAllUnbounded: UIO[List[Airport]]                                         = onFindAllUnbounded
     def findAllUnboundedWithCountry: UIO[List[(Airport, CountryCode)]]               = onFindAllUnboundedWithCountry
-    def searchByName(q: String): UIO[List[Airport]]                                  = onSearchByName(q)
+    def searchByName(q: String, p: Pagination): UIO[List[Airport]]                   = onSearchByName(q, p)
     def findByCountry(c: CountryCode, p: Pagination): IO[DomainError, List[Airport]] = onFindByCountry(c, p)
     def findCountryByIata(iata: IataCode): IO[DomainError, Option[Country]]          = onFindCountryByIata(iata)
     def save(a: Airport, c: CountryCode): IO[DomainError, Airport]                   = onSave(a, c)

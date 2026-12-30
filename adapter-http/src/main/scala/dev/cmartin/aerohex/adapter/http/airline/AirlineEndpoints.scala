@@ -67,12 +67,14 @@ object AirlineEndpoints {
         )
       )
 
-  val searchByName: Endpoint[String, String, (StatusCode, HttpErrorResponse), List[AirlineDto], Any] =
+  val searchByName
+      : Endpoint[String, (String, Int, Int), (StatusCode, HttpErrorResponse), List[AirlineDto], Any] =
     base.get
       .securityIn(auth.bearer[String]())
       .summary("Search airlines by name")
       .description(
-        "Returns all airlines whose name contains the given query string (case-insensitive). Query must be at least 3 characters."
+        "Returns a paginated list of the airlines whose name contains the given query string (case-insensitive), " +
+          "ordered by name. Query must be at least 3 characters."
       )
       .tag("Airlines")
       .in("search")
@@ -83,6 +85,8 @@ object AirlineEndpoints {
           .validate(Validator.pattern(CodePatterns.noControlCharacters))
           .example("Iberia")
       )
+      .in(PaginationParams.page)
+      .in(PaginationParams.pageSize)
       .out(jsonBody[List[AirlineDto]].description("Matching airlines."))
       .errorOut(
         oneOf[(StatusCode, HttpErrorResponse)](

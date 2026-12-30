@@ -73,14 +73,16 @@ final class QuillAirlineRepository(dataSource: DataSource) extends AirlineReposi
       .map(_.map { case (a, c) => (toAirline(a), CountryCode.unsafeMake(c.code)) })
       .orDie
 
-  override def searchByName(query: String): UIO[List[Airline]] = {
+  override def searchByName(query: String, pagination: Pagination): UIO[List[Airline]] = {
     val pattern = QuillSearch.containsPattern(query)
-    val limit   = QuillSearch.MaxResults
+    val offset  = pagination.offset
+    val limit   = pagination.pageSize
     ctx
       .run(quote {
         querySchema[AirlineRow]("airlines")
           .filter(r => infix"${r.name} ILIKE ${lift(pattern)}".as[Boolean])
-          .sortBy(_.name)
+          .sortBy(r => (r.name, r.icaoCode))
+          .drop(lift(offset))
           .take(lift(limit))
       })
       .map(_.map(toAirline))

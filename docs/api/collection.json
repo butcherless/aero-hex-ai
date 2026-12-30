@@ -2706,7 +2706,7 @@
           "request": {
             "name": "Search airports by name",
             "description": {
-              "content": "Returns all airports whose name contains the given query string (case-insensitive). Query must be at least 3 characters.",
+              "content": "Returns a paginated list of the airports whose name contains the given query string (case-insensitive), ordered by name. Query must be at least 3 characters.",
               "type": "text/plain"
             },
             "url": {
@@ -2728,6 +2728,24 @@
                   },
                   "key": "q",
                   "value": "<string>"
+                },
+                {
+                  "disabled": false,
+                  "description": {
+                    "content": "Page number (1-based).",
+                    "type": "text/plain"
+                  },
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "disabled": false,
+                  "description": {
+                    "content": "Number of results per page (1–100).",
+                    "type": "text/plain"
+                  },
+                  "key": "pageSize",
+                  "value": "20"
                 }
               ],
               "variable": []
@@ -2774,6 +2792,24 @@
                       },
                       "key": "q",
                       "value": "<string>"
+                    },
+                    {
+                      "disabled": false,
+                      "description": {
+                        "content": "Page number (1-based).",
+                        "type": "text/plain"
+                      },
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "disabled": false,
+                      "description": {
+                        "content": "Number of results per page (1–100).",
+                        "type": "text/plain"
+                      },
+                      "key": "pageSize",
+                      "value": "20"
                     }
                   ],
                   "variable": []
@@ -2822,6 +2858,24 @@
                       },
                       "key": "q",
                       "value": "<string>"
+                    },
+                    {
+                      "disabled": false,
+                      "description": {
+                        "content": "Page number (1-based).",
+                        "type": "text/plain"
+                      },
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "disabled": false,
+                      "description": {
+                        "content": "Number of results per page (1–100).",
+                        "type": "text/plain"
+                      },
+                      "key": "pageSize",
+                      "value": "20"
                     }
                   ],
                   "variable": []
@@ -2870,6 +2924,24 @@
                       },
                       "key": "q",
                       "value": "<string>"
+                    },
+                    {
+                      "disabled": false,
+                      "description": {
+                        "content": "Page number (1-based).",
+                        "type": "text/plain"
+                      },
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "disabled": false,
+                      "description": {
+                        "content": "Number of results per page (1–100).",
+                        "type": "text/plain"
+                      },
+                      "key": "pageSize",
+                      "value": "20"
                     }
                   ],
                   "variable": []
@@ -2918,6 +2990,24 @@
                       },
                       "key": "q",
                       "value": "<string>"
+                    },
+                    {
+                      "disabled": false,
+                      "description": {
+                        "content": "Page number (1-based).",
+                        "type": "text/plain"
+                      },
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "disabled": false,
+                      "description": {
+                        "content": "Number of results per page (1–100).",
+                        "type": "text/plain"
+                      },
+                      "key": "pageSize",
+                      "value": "20"
                     }
                   ],
                   "variable": []
@@ -5309,7 +5399,7 @@
           "request": {
             "name": "Search airlines by name",
             "description": {
-              "content": "Returns all airlines whose name contains the given query string (case-insensitive). Query must be at least 3 characters.",
+              "content": "Returns a paginated list of the airlines whose name contains the given query string (case-insensitive), ordered by name. Query must be at least 3 characters.",
               "type": "text/plain"
             },
             "url": {
@@ -5331,6 +5421,24 @@
                   },
                   "key": "q",
                   "value": "<string>"
+                },
+                {
+                  "disabled": false,
+                  "description": {
+                    "content": "Page number (1-based).",
+                    "type": "text/plain"
+                  },
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "disabled": false,
+                  "description": {
+                    "content": "Number of results per page (1–100).",
+                    "type": "text/plain"
+                  },
+                  "key": "pageSize",
+                  "value": "20"
                 }
               ],
               "variable": []
@@ -5377,6 +5485,24 @@
                       },
                       "key": "q",
                       "value": "<string>"
+                    },
+                    {
+                      "disabled": false,
+                      "description": {
+                        "content": "Page number (1-based).",
+                        "type": "text/plain"
+                      },
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "disabled": false,
+                      "description": {
+                        "content": "Number of results per page (1–100).",
+                        "type": "text/plain"
+                      },
+                      "key": "pageSize",
+                      "value": "20"
                     }
                   ],
                   "variable": []
@@ -5425,6 +5551,24 @@
                       },
                       "key": "q",
                       "value": "<string>"
+                    },
+                    {
+                      "disabled": false,
+                      "description": {
+                        "content": "Page number (1-based).",
+                        "type": "text/plain"
+                      },
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "disabled": false,
+                      "description": {
+                        "content": "Number of results per page (1–100).",
+                        "type": "text/plain"
+                      },
+                      "key": "pageSize",
+                      "value": "20"
                     }
                   ],
                   "variable": []
@@ -5473,6 +5617,24 @@
                       },
                       "key": "q",
                       "value": "<string>"
+                    },
+                    {
+                      "disabled": false,
+                      "description": {
+                        "content": "Page number (1-based).",
+                        "type": "text/plain"
+                      },
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "disabled": false,
+                      "description": {
+                        "content": "Number of results per page (1–100).",
+                        "type": "text/plain"
+                      },
+                      "key": "pageSize",
+                      "value": "20"
                     }
                   ],
                   "variable": []
@@ -5521,6 +5683,24 @@
                       },
                       "key": "q",
                       "value": "<string>"
+                    },
+                    {
+                      "disabled": false,
+                      "description": {
+                        "content": "Page number (1-based).",
+                        "type": "text/plain"
+                      },
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "disabled": false,
+                      "description": {
+                        "content": "Number of results per page (1–100).",
+                        "type": "text/plain"
+                      },
+                      "key": "pageSize",
+                      "value": "20"
                     }
                   ],
                   "variable": []

@@ -109,7 +109,7 @@ Shapes, matching the `VARCHAR` bounds and HTTP `Validator`s: `IataCode` 3 letter
 Free texts (names, aliases, descriptions) take their bounds from the `…MaxLength` constants in each entity's
 companion object, shared by the HTTP schemas and the sync parsers.
 
-**`UIO` for infallible queries** — `findAll`/`searchByName` return `UIO[List[A]]`; no `.mapError` needed in routes.
+**`UIO` for infallible queries** — `findAll`/`searchByName` (both paginated) return `UIO[List[A]]`; no `.mapError` needed in routes.
 
 **Tapir endpoints** — every business resource's endpoints use Tapir's two-phase security: `.zServerSecurityLogic(secured)` (phase 1, `SecuredEndpoint.securityLogic` validating the bearer token) `.serverLogic { _ => ... }` (phase 2, the business logic) — see `plans/security/protect-endpoints.md`. Each `XxxRoutes` class produces a `List[ZServerEndpoint[Any, Any]]` this way; all resources' lists are concatenated and passed to one `ZioHttpInterpreter().toHttp(...)` call together with the Swagger endpoints (`/health/*` and login stay unprotected, plain `.zServerLogic`). `toHttp` returns `Routes[Any, Response]`; seal with `.handleError(identity)` before `Server.serve`.
 

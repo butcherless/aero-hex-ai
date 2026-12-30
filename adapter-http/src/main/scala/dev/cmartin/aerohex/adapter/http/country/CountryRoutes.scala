@@ -22,8 +22,7 @@ class CountryRoutes(
       name match
         case Some(query) =>
           findSvc
-            .searchByName(query)
-            .map(_.slice(pagination.offset, pagination.offset + pagination.pageSize))
+            .searchByName(query, pagination)
             .map(_.map(CountryDto.fromDomain))
         case None        =>
           findSvc

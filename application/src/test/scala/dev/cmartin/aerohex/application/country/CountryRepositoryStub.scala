@@ -18,7 +18,7 @@ private[application] object CountryRepositoryStub:
       ZIO.die(new NotImplementedError("findAll"))
     def findAllUnbounded: UIO[List[Country]]                            =
       ZIO.die(new NotImplementedError("findAllUnbounded"))
-    def searchByName(q: String): UIO[List[Country]]                     =
+    def searchByName(q: String, p: Pagination): UIO[List[Country]]      =
       ZIO.die(new NotImplementedError("searchByName"))
     def save(c: Country): IO[DomainError, Country]                      =
       ZIO.die(new NotImplementedError("save"))
@@ -31,7 +31,7 @@ private[application] object CountryRepositoryStub:
       onFindByCode: CountryCode => IO[DomainError, Option[Country]] = unimplementedCountryRepo.findByCode,
       onFindAll: Pagination => UIO[List[Country]] = unimplementedCountryRepo.findAll,
       onFindAllUnbounded: UIO[List[Country]] = unimplementedCountryRepo.findAllUnbounded,
-      onSearchByName: String => UIO[List[Country]] = unimplementedCountryRepo.searchByName,
+      onSearchByName: (String, Pagination) => UIO[List[Country]] = unimplementedCountryRepo.searchByName,
       onSave: Country => IO[DomainError, Country] = unimplementedCountryRepo.save,
       onUpdate: Country => IO[DomainError, Country] = unimplementedCountryRepo.update,
       onDelete: CountryCode => IO[DomainError, Unit] = unimplementedCountryRepo.delete
@@ -39,7 +39,7 @@ private[application] object CountryRepositoryStub:
     def findByCode(code: CountryCode): IO[DomainError, Option[Country]] = onFindByCode(code)
     def findAll(p: Pagination): UIO[List[Country]]                      = onFindAll(p)
     def findAllUnbounded: UIO[List[Country]]                            = onFindAllUnbounded
-    def searchByName(q: String): UIO[List[Country]]                     = onSearchByName(q)
+    def searchByName(q: String, p: Pagination): UIO[List[Country]]      = onSearchByName(q, p)
     def save(c: Country): IO[DomainError, Country]                      = onSave(c)
     def update(c: Country): IO[DomainError, Country]                    = onUpdate(c)
     def delete(code: CountryCode): IO[DomainError, Unit]                = onDelete(code)

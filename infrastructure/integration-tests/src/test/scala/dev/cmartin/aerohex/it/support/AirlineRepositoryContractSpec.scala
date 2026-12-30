@@ -37,8 +37,24 @@ object AirlineRepositoryContractSpec:
         _       <- seedCountry("GB", "United Kingdom")
         repo    <- ZIO.service[AirlineRepository]
         _       <- repo.save(Airline(AirlineIcaoCode("BAW"), "British Airways", None, Some("SPEEDBIRD")), CountryCode("GB"))
-        results <- repo.searchByName("british")
+        results <- repo.searchByName("british", Pagination(page = 1, pageSize = 20))
       yield assertTrue(results.exists(_.icao.value == "BAW"))
+    },
+    // Two of the names are the same: without a second sort key their order could change between pages.
+    test("searchByName pages through every match, in a stable order") {
+      val airlines = List("QZC" -> "Pageways North", "QZB" -> "Pageways", "QZA" -> "Pageways")
+      for
+        _      <- seedCountry("FI", "Finland")
+        repo   <- ZIO.service[AirlineRepository]
+        _      <- ZIO.foreachDiscard(airlines) { (icao, name) =>
+                    repo.save(Airline(AirlineIcaoCode.unsafeMake(icao), name, None, None), CountryCode("FI"))
+                  }
+        first  <- repo.searchByName("pageways", Pagination(page = 1, pageSize = 2))
+        second <- repo.searchByName("pageways", Pagination(page = 2, pageSize = 2))
+      yield assertTrue(
+        first.map(_.icao.value) == List("QZA", "QZB"),
+        second.map(_.icao.value) == List("QZC")
+      )
     },
     test("findByCountry returns airlines in that country") {
       for

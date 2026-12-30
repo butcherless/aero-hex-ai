@@ -50,7 +50,7 @@ object AirportSyncSpec extends ZIOSpecDefault:
           ZIO.die(new NotImplementedError("findAll"))
         def findAllUnbounded: UIO[List[Airport]]                           = state.get.map(_.map(_._1))
         def findAllUnboundedWithCountry: UIO[List[(Airport, CountryCode)]] = state.get
-        def searchByName(q: String): UIO[List[Airport]]                    =
+        def searchByName(q: String, p: Pagination): UIO[List[Airport]]     =
           ZIO.die(new NotImplementedError("searchByName"))
 
       StubUseCases(create, update, delete, find, state.get)

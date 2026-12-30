@@ -23,7 +23,7 @@ access to everything.
 | Countries | PUT | `/api/v1/countries/{code}` | ✓ implemented |
 | Countries | DELETE | `/api/v1/countries/{code}` | ✓ implemented |
 | Airports | GET | `/api/v1/airports` | ✓ implemented |
-| Airports | GET | `/api/v1/airports/search` (name filter, ≥3 chars) | ✓ implemented |
+| Airports | GET | `/api/v1/airports/search` (name filter, ≥3 chars, paginated) | ✓ implemented |
 | Airports | GET | `/api/v1/airports/{iata}` | ✓ implemented |
 | Airports | GET | `/api/v1/airports/{iata}/country` | ✓ implemented |
 | Airports | POST | `/api/v1/airports` | ✓ implemented |
@@ -31,7 +31,7 @@ access to everything.
 | Airports | DELETE | `/api/v1/airports/{iata}` | ✓ implemented |
 | Airports | GET | `/api/v1/countries/{code}/airports` | ✓ implemented |
 | Airlines | GET | `/api/v1/airlines` | ✓ implemented |
-| Airlines | GET | `/api/v1/airlines/search` (name filter, ≥3 chars) | ✓ implemented |
+| Airlines | GET | `/api/v1/airlines/search` (name filter, ≥3 chars, paginated) | ✓ implemented |
 | Airlines | GET | `/api/v1/airlines/{icao}` | ✓ implemented |
 | Airlines | POST | `/api/v1/airlines` | ✓ implemented |
 | Airlines | PUT | `/api/v1/airlines/{icao}` | ✓ implemented |

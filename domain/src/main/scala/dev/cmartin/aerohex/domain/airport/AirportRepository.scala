@@ -10,7 +10,7 @@ trait AirportRepository {
   def findAll(pagination: Pagination): UIO[List[Airport]]
   def findAllUnbounded: UIO[List[Airport]]
   def findAllUnboundedWithCountry: UIO[List[(Airport, CountryCode)]]
-  def searchByName(query: String): UIO[List[Airport]]
+  def searchByName(query: String, pagination: Pagination): UIO[List[Airport]]
   def findByCountry(code: CountryCode, pagination: Pagination): IO[DomainError, List[Airport]]
   def findCountryByIata(iata: IataCode): IO[DomainError, Option[Country]]
   def save(airport: Airport, countryCode: CountryCode): IO[DomainError, Airport]

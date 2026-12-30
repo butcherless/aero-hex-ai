@@ -96,8 +96,8 @@ object AirportServiceSpec extends ZIOSpecDefault:
           yield assertTrue(result == List(madrid, barcelona))
         },
         test("searchByName delegates to the repository unchanged") {
-          val repo = stubAirportRepo(onSearchByName = _ => ZIO.succeed(List(madrid)))
-          for result <- new FindAirportService(repo).searchByName("Madrid")
+          val repo = stubAirportRepo(onSearchByName = (_, _) => ZIO.succeed(List(madrid)))
+          for result <- new FindAirportService(repo).searchByName("Madrid", Pagination(page = 1, pageSize = 20))
           yield assertTrue(result == List(madrid))
         }
       ),

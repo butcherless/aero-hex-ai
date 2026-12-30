@@ -25,8 +25,8 @@ final class FindAirportService(repo: AirportRepository) extends FindAirportUseCa
   override def findAllUnboundedWithCountry: UIO[List[(Airport, CountryCode)]] =
     repo.findAllUnboundedWithCountry @@ ServiceAspect.logged("FindAirportService.findAllUnboundedWithCountry")
 
-  override def searchByName(query: String): UIO[List[Airport]] =
-    repo.searchByName(query) @@ ServiceAspect.logged(s"FindAirportService.searchByName($query)")
+  override def searchByName(query: String, pagination: Pagination): UIO[List[Airport]] =
+    repo.searchByName(query, pagination) @@ ServiceAspect.logged(s"FindAirportService.searchByName($query)")
 }
 
 object FindAirportService {

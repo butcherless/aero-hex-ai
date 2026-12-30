@@ -22,3 +22,17 @@ registrations and flight codes), and `GET /airports/mad` didn't find `MAD`.
 - **Rejected:** case-insensitive columns or indexes (`citext`, `UNIQUE (upper(...))`): the rule would
   live in the database only, and every in-memory comparison would still be wrong. Rejecting lowercase
   with a 400: breaks clients that work today.
+
+## Name searches are paginated
+
+Airport, airline and country searches stopped at 100 rows (`QuillSearch.MaxResults`) with no sign that
+anything was missing, while the contract promised "all" matches. Country accepted `page`, but applied it
+in memory to those 100 rows.
+
+- **Decision:** `searchByName(query, pagination)` in the three ports; `GET /airports/search` and
+  `GET /airlines/search` take the shared `page`/`pageSize` parameters. The cap is gone.
+- **Order:** by name, then natural key. Names repeat, and pages need a total order.
+- **Effect on clients:** without `pageSize` a search returns 20 rows, as every other list, instead of up
+  to 100.
+- **Rejected:** only documenting the cap (the rest stays unreachable); a larger default for searches
+  (one more rule to remember).

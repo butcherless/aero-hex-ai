@@ -38,7 +38,7 @@ object RouteServiceSpec extends ZIOSpecDefault:
         ZIO.die(new NotImplementedError("findAllUnbounded"))
       def findAllUnboundedWithCountry: UIO[List[(Airport, CountryCode)]] =
         ZIO.die(new NotImplementedError("findAllUnboundedWithCountry"))
-      def searchByName(query: String): UIO[List[Airport]]                =
+      def searchByName(query: String, p: Pagination): UIO[List[Airport]] =
         ZIO.die(new NotImplementedError("searchByName"))
 
   override def spec: Spec[TestEnvironment & Scope, Any] =

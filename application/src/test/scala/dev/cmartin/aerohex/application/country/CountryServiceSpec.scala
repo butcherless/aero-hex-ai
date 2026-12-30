@@ -70,8 +70,8 @@ object CountryServiceSpec extends ZIOSpecDefault:
           yield assertTrue(result == List(spain, germany))
         },
         test("searchByName delegates to the repository unchanged") {
-          val repo = stubCountryRepo(onSearchByName = _ => ZIO.succeed(List(spain)))
-          for result <- new FindCountryService(repo).searchByName("Spa")
+          val repo = stubCountryRepo(onSearchByName = (_, _) => ZIO.succeed(List(spain)))
+          for result <- new FindCountryService(repo).searchByName("Spa", Pagination(page = 1, pageSize = 20))
           yield assertTrue(result == List(spain))
         }
       ),

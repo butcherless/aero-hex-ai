@@ -29,7 +29,7 @@ object AirlineEndpointsSpec extends ZIOSpecDefault with AuthTestFixtures:
     def findAllUnbounded: UIO[List[Airline]]                           = ZIO.succeed(List(iberia, vueling))
     def findAllUnboundedWithCountry: UIO[List[(Airline, CountryCode)]] =
       ZIO.die(new NotImplementedError("findAllUnboundedWithCountry"))
-    def searchByName(q: String): UIO[List[Airline]]                    = ZIO.succeed(List(iberia))
+    def searchByName(q: String, p: Pagination): UIO[List[Airline]]     = ZIO.succeed(List(iberia))
 
   private val notFoundFind: FindAirlineUseCase = new FindAirlineUseCase:
     def findByIcao(icao: String): IO[DomainError, Airline]             = ZIO.fail(DomainError.AirlineNotFound(icao))
@@ -37,7 +37,7 @@ object AirlineEndpointsSpec extends ZIOSpecDefault with AuthTestFixtures:
     def findAllUnbounded: UIO[List[Airline]]                           = ZIO.die(new NotImplementedError("findAllUnbounded"))
     def findAllUnboundedWithCountry: UIO[List[(Airline, CountryCode)]] =
       ZIO.die(new NotImplementedError("findAllUnboundedWithCountry"))
-    def searchByName(q: String): UIO[List[Airline]]                    = ZIO.die(new NotImplementedError("searchByName"))
+    def searchByName(q: String, p: Pagination): UIO[List[Airline]]     = ZIO.die(new NotImplementedError("searchByName"))
 
   private val defaultCreate: CreateAirlineUseCase = (_: CreateAirlineCommand) => ZIO.succeed(iberia)
 
@@ -132,6 +132,13 @@ object AirlineEndpointsSpec extends ZIOSpecDefault with AuthTestFixtures:
         }
       ),
       suite("GET /api/v1/airlines/search")(
+        test("is paginated like every other list: returns 400 when pageSize is 0") {
+          for response <-
+              authedRequest.get(
+                uri"https://test.com/api/v1/airlines/search?q=international&pageSize=0"
+              ).send(makeBackend())
+          yield assertTrue(response.code == StatusCode.BadRequest)
+        },
         test("returns 400 when the text contains a NUL character") {
           for response <-
               authedRequest.get(uri"https://test.com/api/v1/airlines/search?q=${"Ibe\u0000"}").send(makeBackend())

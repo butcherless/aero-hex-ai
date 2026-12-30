@@ -46,8 +46,26 @@ object AirportRepositoryContractSpec:
             Airport(IataCode("FCO"), AirportIcaoCode("LIRF"), "Leonardo da Vinci-Fiumicino", "Rome", 41.8003, 12.2389),
             CountryCode("IT")
           )
-        results <- repo.searchByName("fiumicino")
+        results <- repo.searchByName("fiumicino", Pagination(page = 1, pageSize = 20))
       yield assertTrue(results.exists(_.iataCode.value == "FCO"))
+    },
+    // Two of the names are the same: without a second sort key their order could change between pages.
+    test("searchByName pages through every match, in a stable order") {
+      val airports = List("QZC" -> "Pageville North", "QZB" -> "Pageville", "QZA" -> "Pageville")
+      for
+        _      <- seedCountry("FI", "Finland")
+        repo   <- ZIO.service[AirportRepository]
+        _      <- ZIO.foreachDiscard(airports) { (iata, name) =>
+                    val airport =
+                      Airport(IataCode.unsafeMake(iata), AirportIcaoCode.unsafeMake(s"L$iata"), name, "Pageville", 0, 0)
+                    repo.save(airport, CountryCode("FI"))
+                  }
+        first  <- repo.searchByName("pageville", Pagination(page = 1, pageSize = 2))
+        second <- repo.searchByName("pageville", Pagination(page = 2, pageSize = 2))
+      yield assertTrue(
+        first.map(_.iataCode.value) == List("QZA", "QZB"),
+        second.map(_.iataCode.value) == List("QZC")
+      )
     },
     test("findByCountry returns airports in that country") {
       for

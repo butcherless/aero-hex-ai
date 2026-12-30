@@ -45,16 +45,16 @@ object AirlineSyncSpec extends ZIOSpecDefault:
           ZIO.die(new NotImplementedError("findAll"))
         def findAllUnbounded: UIO[List[Airline]]                           = state.get.map(_.map(_._1))
         def findAllUnboundedWithCountry: UIO[List[(Airline, CountryCode)]] = state.get
-        def searchByName(query: String): UIO[List[Airline]]                =
+        def searchByName(query: String, p: Pagination): UIO[List[Airline]] =
           ZIO.die(new NotImplementedError("searchByName"))
 
       val findCountry: FindCountryUseCase = new FindCountryUseCase:
-        def findByCode(code: CountryCode): IO[DomainError, Country] =
+        def findByCode(code: CountryCode): IO[DomainError, Country]    =
           ZIO.die(new NotImplementedError("findByCode"))
-        def findAll(p: Pagination): UIO[List[Country]]              =
+        def findAll(p: Pagination): UIO[List[Country]]                 =
           ZIO.die(new NotImplementedError("findAll"))
-        def findAllUnbounded: UIO[List[Country]]                    = ZIO.succeed(countries)
-        def searchByName(q: String): UIO[List[Country]]             =
+        def findAllUnbounded: UIO[List[Country]]                       = ZIO.succeed(countries)
+        def searchByName(q: String, p: Pagination): UIO[List[Country]] =
           ZIO.die(new NotImplementedError("searchByName"))
 
       StubUseCases(create, update, delete, find, findCountry, state.get)

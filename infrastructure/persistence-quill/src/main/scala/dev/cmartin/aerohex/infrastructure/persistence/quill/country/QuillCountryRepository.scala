@@ -51,14 +51,16 @@ final class QuillCountryRepository(dataSource: DataSource) extends CountryReposi
       .map(_.map(toCountry))
       .orDie
 
-  override def searchByName(query: String): UIO[List[Country]] = {
+  override def searchByName(query: String, pagination: Pagination): UIO[List[Country]] = {
     val pattern = QuillSearch.containsPattern(query)
-    val limit   = QuillSearch.MaxResults
+    val offset  = pagination.offset
+    val limit   = pagination.pageSize
     ctx
       .run(quote {
         querySchema[CountryRow]("countries")
           .filter(r => infix"${r.name} ILIKE ${lift(pattern)}".as[Boolean])
-          .sortBy(_.name)
+          .sortBy(r => (r.name, r.code))
+          .drop(lift(offset))
           .take(lift(limit))
       })
       .map(_.map(toCountry))

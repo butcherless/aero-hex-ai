@@ -8,5 +8,5 @@ trait FindCountryUseCase {
   def findByCode(code: CountryCode): IO[DomainError, Country]
   def findAll(pagination: Pagination): UIO[List[Country]]
   def findAllUnbounded: UIO[List[Country]]
-  def searchByName(query: String): UIO[List[Country]]
+  def searchByName(query: String, pagination: Pagination): UIO[List[Country]]
 }

@@ -10,5 +10,5 @@ trait FindAirportUseCase {
   def findAll(pagination: Pagination): UIO[List[Airport]]
   def findAllUnbounded: UIO[List[Airport]]
   def findAllUnboundedWithCountry: UIO[List[(Airport, CountryCode)]]
-  def searchByName(query: String): UIO[List[Airport]]
+  def searchByName(query: String, pagination: Pagination): UIO[List[Airport]]
 }

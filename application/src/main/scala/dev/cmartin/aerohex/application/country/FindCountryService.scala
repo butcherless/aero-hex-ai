@@ -21,8 +21,8 @@ final class FindCountryService(repo: CountryRepository) extends FindCountryUseCa
   override def findAllUnbounded: UIO[List[Country]] =
     ServiceAspect.logged("FindCountryService.findAllUnbounded").apply(repo.findAllUnbounded)
 
-  override def searchByName(query: String): UIO[List[Country]] =
-    ServiceAspect.logged(s"FindCountryService.searchByName($query)").apply(repo.searchByName(query))
+  override def searchByName(query: String, pagination: Pagination): UIO[List[Country]] =
+    ServiceAspect.logged(s"FindCountryService.searchByName($query)").apply(repo.searchByName(query, pagination))
 
 object FindCountryService:
   val layer: URLayer[CountryRepository, FindCountryUseCase] =

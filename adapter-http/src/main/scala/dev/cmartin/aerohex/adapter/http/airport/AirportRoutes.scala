@@ -34,9 +34,9 @@ class AirportRoutes(
         .findAll(Pagination(page, pageSize))
         .map(_.map(AirportDto.fromDomain))
     },
-    secured(AirportEndpoints.searchByName) { q =>
+    secured(AirportEndpoints.searchByName) { (q, page, pageSize) =>
       useCase
-        .searchByName(q)
+        .searchByName(q, Pagination(page, pageSize))
         .map(_.map(AirportDto.fromDomain))
     },
     secured(AirportEndpoints.findByIata) { iata =>

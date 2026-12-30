@@ -30,12 +30,12 @@ object CountrySyncSpec extends ZIOSpecDefault:
       val delete: DeleteCountryUseCase = (code: CountryCode) => state.update(_.filterNot(_.code == code)).unit
 
       val find: FindCountryUseCase = new FindCountryUseCase:
-        def findByCode(code: CountryCode): IO[DomainError, Country] =
+        def findByCode(code: CountryCode): IO[DomainError, Country]    =
           ZIO.die(new NotImplementedError("findByCode"))
-        def findAll(p: Pagination): UIO[List[Country]]              =
+        def findAll(p: Pagination): UIO[List[Country]]                 =
           ZIO.die(new NotImplementedError("findAll"))
-        def findAllUnbounded: UIO[List[Country]]                    = state.get
-        def searchByName(q: String): UIO[List[Country]]             =
+        def findAllUnbounded: UIO[List[Country]]                       = state.get
+        def searchByName(q: String, p: Pagination): UIO[List[Country]] =
           ZIO.die(new NotImplementedError("searchByName"))
 
       StubUseCases(create, update, delete, find, state.get)

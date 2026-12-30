@@ -31,16 +31,26 @@ object CountryRepositoryContractSpec:
       for
         repo    <- ZIO.service[CountryRepository]
         _       <- repo.save(Country(CountryCode("IT"), "Italy"))
-        results <- repo.searchByName("ital")
+        results <- repo.searchByName("ital", Pagination(page = 1, pageSize = 20))
       yield assertTrue(results.exists(_.code.value == "IT"))
+    },
+    test("searchByName pages through every match, in a stable order") {
+      for
+        repo   <- ZIO.service[CountryRepository]
+        _      <- repo.save(Country(CountryCode("VC"), "Pageland North"))
+        _      <- repo.save(Country(CountryCode("VU"), "Pageland"))
+        _      <- repo.save(Country(CountryCode("VA"), "Pageland"))
+        first  <- repo.searchByName("pageland", Pagination(page = 1, pageSize = 2))
+        second <- repo.searchByName("pageland", Pagination(page = 2, pageSize = 2))
+      yield assertTrue(first.map(_.code.value) == List("VA", "VU"), second.map(_.code.value) == List("VC"))
     },
     test("searchByName treats % and _ in the query as literal characters, not wildcards") {
       for
         repo       <- ZIO.service[CountryRepository]
         _          <- repo.save(Country(CountryCode("SE"), "Snake_case 100% Land"))
         _          <- repo.save(Country(CountryCode("NO"), "Norway"))
-        underscore <- repo.searchByName("_")
-        percent    <- repo.searchByName("%")
+        underscore <- repo.searchByName("_", Pagination(page = 1, pageSize = 20))
+        percent    <- repo.searchByName("%", Pagination(page = 1, pageSize = 20))
       yield assertTrue(
         underscore.map(_.code.value) == List("SE"),
         percent.map(_.code.value) == List("SE")
