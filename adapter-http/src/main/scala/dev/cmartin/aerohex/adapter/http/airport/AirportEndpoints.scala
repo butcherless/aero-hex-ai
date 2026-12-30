@@ -1,5 +1,6 @@
 package dev.cmartin.aerohex.adapter.http.airport
 
+import dev.cmartin.aerohex.adapter.http.common.CodePatterns
 import dev.cmartin.aerohex.adapter.http.common.PaginationParams
 import dev.cmartin.aerohex.adapter.http.common.PathParams
 import dev.cmartin.aerohex.adapter.http.country.CountryDto
@@ -74,6 +75,7 @@ object AirportEndpoints {
         query[String]("q")
           .description("Name fragment to search for (minimum 3 characters).")
           .validate(Validator.minLength(3))
+          .validate(Validator.pattern(CodePatterns.noControlCharacters))
           .example("Madrid")
       )
       .out(jsonBody[List[AirportDto]].description("Matching airports."))

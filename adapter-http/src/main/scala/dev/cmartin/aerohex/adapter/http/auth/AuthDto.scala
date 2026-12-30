@@ -1,5 +1,6 @@
 package dev.cmartin.aerohex.adapter.http.auth
 
+import dev.cmartin.aerohex.adapter.http.common.CodePatterns
 import io.circe.Codec
 import sttp.tapir.{Schema, Validator}
 
@@ -8,7 +9,10 @@ case class LoginRequest(username: String, password: String) derives Codec.AsObje
 object LoginRequest {
   given Schema[LoginRequest] = Schema.derived[LoginRequest]
     .modify(_.username)(
-      _.description("Login username.").validate(Validator.minLength(1)).encodedExample("admin")
+      _.description("Login username.")
+        .validate(Validator.minLength(1))
+        .validate(Validator.pattern(CodePatterns.noControlCharacters))
+        .encodedExample("admin")
     )
     .modify(_.password)(_.description("Login password.").validate(Validator.minLength(1)))
 }

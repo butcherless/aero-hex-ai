@@ -17,7 +17,7 @@ object SchemaModifiers:
     _.description(description)
       .validate(Validator.minLength(1))
       .validate(Validator.maxLength(maxLength))
-      .validate(Validator.pattern("""(?!\s*$)[\s\S]*"""))
+      .validate(Validator.pattern(CodePatterns.requiredText))
       .encodedExample(example)
 
   // The bound belongs to the text inside the Option, so the schema is built from the inside out
@@ -30,6 +30,7 @@ object SchemaModifiers:
     _ =>
       Schema.schemaForString
         .validate(Validator.maxLength(maxLength))
+        .validate(Validator.pattern(CodePatterns.noControlCharacters))
         .asOption
         .description(description)
         .encodedExample(example)

@@ -143,6 +143,11 @@ object AirportEndpointsSpec extends ZIOSpecDefault with AuthTestFixtures:
         }
       ),
       suite("GET /api/v1/airports/search")(
+        test("returns 400 when the text contains a NUL character") {
+          for response <-
+              authedRequest.get(uri"https://test.com/api/v1/airports/search?q=${"Mad\u0000"}").send(makeBackend())
+          yield assertTrue(response.code == StatusCode.BadRequest)
+        },
         test("returns 200 with matching airports") {
           for
             response <- authedRequest

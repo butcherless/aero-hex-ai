@@ -22,11 +22,9 @@ private[domain] object FieldValidation:
     Validation.fromPredicateWith(s"$field must contain only letters")(raw)(_.matches("^[a-zA-Z]+$"))
 
   // Registration/FlightCode have no lettersOnly rule (real-world values mix letters/digits/
-  // hyphens), so this rule alone preserves what their old `^.{1,N}$` assertion rejected for free:
-  // `.` never matches a newline without DOTALL, so any embedded newline failed the whole-string
-  // match regardless of length.
-  def singleLine(field: String, raw: String): Validation[String, String] =
-    Validation.fromPredicateWith(s"$field must not contain a newline")(raw)(!_.exists(c => c == '\n' || c == '\r'))
+  // hyphens), so this one keeps out newlines and the like — above all NUL, which Postgres can't store.
+  def noControlCharacters(field: String, raw: String): Validation[String, String] =
+    Validation.fromPredicateWith(s"$field must not contain control characters")(raw)(!_.exists(_.isControl))
 
   // The one stored and compared form of a code: BR-05/BR-06/BR-18 uniqueness must not depend on
   // how the letters were typed. Only ASCII letters change — `toUpperCase` can also change the

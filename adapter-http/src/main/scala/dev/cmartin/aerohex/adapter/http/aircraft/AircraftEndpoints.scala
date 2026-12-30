@@ -1,5 +1,6 @@
 package dev.cmartin.aerohex.adapter.http.aircraft
 
+import dev.cmartin.aerohex.adapter.http.common.CodePatterns
 import dev.cmartin.aerohex.adapter.http.common.{PaginationParams, PathParams}
 import dev.cmartin.aerohex.adapter.http.error.{EndpointErrors, HttpErrorResponse}
 import sttp.model.StatusCode
@@ -20,6 +21,7 @@ object AircraftEndpoints {
       .description("Aircraft registration code (e.g. EC-MIG).")
       .validate(Validator.minLength(1))
       .validate(Validator.maxLength(10))
+      .validate(Validator.pattern(CodePatterns.noControlCharacters))
 
   private val createErrorOut: EndpointOutput[(StatusCode, HttpErrorResponse)] =
     oneOf[(StatusCode, HttpErrorResponse)](

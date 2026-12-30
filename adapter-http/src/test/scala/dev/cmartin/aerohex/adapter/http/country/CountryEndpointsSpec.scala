@@ -75,6 +75,11 @@ object CountryEndpointsSpec extends ZIOSpecDefault with AuthTestFixtures:
     suite("CountryEndpoints")(
       authenticationSuite(uri"https://test.com/api/v1/countries")(t => makeBackend(tokenService = t)),
       suite("GET /api/v1/countries")(
+        test("returns 400 when the text contains a NUL character") {
+          for response <-
+              authedRequest.get(uri"https://test.com/api/v1/countries?name=${"Spa\u0000"}").send(makeBackend())
+          yield assertTrue(response.code == StatusCode.BadRequest)
+        },
         test("returns 200 with the full country list") {
           for
             response <- authedRequest

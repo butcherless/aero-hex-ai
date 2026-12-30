@@ -1,6 +1,6 @@
 package dev.cmartin.aerohex.adapter.http.flight
 
-import dev.cmartin.aerohex.adapter.http.common.SchemaModifiers
+import dev.cmartin.aerohex.adapter.http.common.{CodePatterns, SchemaModifiers}
 import dev.cmartin.aerohex.domain.airline.AirlineIcaoCode
 import dev.cmartin.aerohex.domain.airport.IataCode
 import dev.cmartin.aerohex.domain.error.DomainError
@@ -18,6 +18,7 @@ private val originIataSchema: Schema[String] => Schema[String] = _.description(
 )
   .validate(Validator.minLength(3))
   .validate(Validator.maxLength(3))
+  .validate(Validator.pattern(CodePatterns.alpha3))
   .encodedExample("MAD")
 
 private val destinationIataSchema: Schema[String] => Schema[String] = _.description(
@@ -25,6 +26,7 @@ private val destinationIataSchema: Schema[String] => Schema[String] = _.descript
 )
   .validate(Validator.minLength(3))
   .validate(Validator.maxLength(3))
+  .validate(Validator.pattern(CodePatterns.alpha3))
   .encodedExample("TFN")
 
 private val airlineIcaoSchema: Schema[String] => Schema[String] = _.description(
@@ -32,6 +34,7 @@ private val airlineIcaoSchema: Schema[String] => Schema[String] = _.description(
 )
   .validate(Validator.minLength(3))
   .validate(Validator.maxLength(3))
+  .validate(Validator.pattern(CodePatterns.alpha3))
   .encodedExample("AEA")
 
 case class FlightDto(

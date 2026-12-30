@@ -13,21 +13,24 @@ object FlightCodeSpec extends ZIOSpecDefault:
         assertTrue(FlightCode.validateAll("UX9117").toEither.isRight)
       },
       test("fails with exactly one error when blank") {
-        // notBlank can never fail together with maxLength/singleLine here (an empty string is
-        // always within the 8-char bound and never contains a newline).
+        // notBlank can never fail together with maxLength/noControlCharacters here (an empty string is
+        // always within the 8-char bound and never contains a control character).
         assertTrue(errorsOf("") == List("flight code must not be empty"))
       },
       test("fails with exactly one error when longer than 8 characters") {
         assertTrue(errorsOf("AEA91178X") == List("flight code must be at most 8 characters"))
       },
       test("fails with exactly one error when it contains a newline") {
-        assertTrue(errorsOf("UX\n9117") == List("flight code must not contain a newline"))
+        assertTrue(errorsOf("UX\n9117") == List("flight code must not contain control characters"))
+      },
+      test("fails when it contains a NUL character, which the database can't store") {
+        assertTrue(errorsOf("UX\u0000") == List("flight code must not contain control characters"))
       },
       test("accumulates both errors when longer than 8 characters and containing a newline") {
         assertTrue(
           errorsOf("AEA9117\n8X") == List(
             "flight code must be at most 8 characters",
-            "flight code must not contain a newline"
+            "flight code must not contain control characters"
           )
         )
       }

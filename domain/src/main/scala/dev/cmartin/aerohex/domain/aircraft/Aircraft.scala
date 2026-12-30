@@ -30,7 +30,7 @@ import zio.prelude.{Assertion, Newtype, Validation}
   * the same code), while a literal or `make` must already be uppercase.
   */
 object Registration extends Newtype[String]:
-  override inline def assertion: Assertion[String] = matches("^(?!.*[a-z]).{1,10}$".r)
+  override inline def assertion: Assertion[String] = matches("^(?!.*[a-z])[^\\p{Cntrl}]{1,10}$".r)
   extension (r: Registration) def value: String    = unwrap(r)
   def unsafeMake(value: String): Registration      = wrap(FieldValidation.canonical(value))
 
@@ -38,7 +38,7 @@ object Registration extends Newtype[String]:
     Validation.validateWith(
       FieldValidation.notBlank("registration", raw),
       FieldValidation.maxLength("registration", raw, 10),
-      FieldValidation.singleLine("registration", raw)
+      FieldValidation.noControlCharacters("registration", raw)
     )((_, _, _) => unsafeMake(raw))
 type Registration = Registration.Type
 

@@ -1,5 +1,6 @@
 package dev.cmartin.aerohex.adapter.http.route
 
+import dev.cmartin.aerohex.adapter.http.common.CodePatterns
 import dev.cmartin.aerohex.domain.route.{Route, RouteWithAirportNames}
 import io.circe.Codec
 import sttp.tapir.Schema
@@ -29,6 +30,7 @@ private val originIataSchema: Schema[String] => Schema[String] = _.description(
 )
   .validate(Validator.minLength(3))
   .validate(Validator.maxLength(3))
+  .validate(Validator.pattern(CodePatterns.alpha3))
   .encodedExample("MAD")
 
 private val destinationIataSchema: Schema[String] => Schema[String] = _.description(
@@ -36,6 +38,7 @@ private val destinationIataSchema: Schema[String] => Schema[String] = _.descript
 )
   .validate(Validator.minLength(3))
   .validate(Validator.maxLength(3))
+  .validate(Validator.pattern(CodePatterns.alpha3))
   .encodedExample("TFN")
 
 private val distanceKmSchema: Schema[Int] => Schema[Int] =

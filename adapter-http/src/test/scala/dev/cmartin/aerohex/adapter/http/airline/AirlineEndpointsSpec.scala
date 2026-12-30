@@ -132,6 +132,11 @@ object AirlineEndpointsSpec extends ZIOSpecDefault with AuthTestFixtures:
         }
       ),
       suite("GET /api/v1/airlines/search")(
+        test("returns 400 when the text contains a NUL character") {
+          for response <-
+              authedRequest.get(uri"https://test.com/api/v1/airlines/search?q=${"Ibe\u0000"}").send(makeBackend())
+          yield assertTrue(response.code == StatusCode.BadRequest)
+        },
         test("returns 200 with matching airlines") {
           for
             response <- authedRequest

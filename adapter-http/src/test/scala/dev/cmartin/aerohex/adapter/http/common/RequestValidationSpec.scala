@@ -3,8 +3,10 @@ package dev.cmartin.aerohex.adapter.http.common
 import dev.cmartin.aerohex.adapter.http.aircraft.{CreateAircraftRequest, UpdateAircraftRequest}
 import dev.cmartin.aerohex.adapter.http.airline.{CreateAirlineRequest, UpdateAirlineRequest}
 import dev.cmartin.aerohex.adapter.http.airport.{CreateAirportRequest, UpdateAirportRequest}
+import dev.cmartin.aerohex.adapter.http.auth.LoginRequest
 import dev.cmartin.aerohex.adapter.http.country.{CreateCountryRequest, UpdateCountryRequest}
 import dev.cmartin.aerohex.adapter.http.flight.{CreateFlightRequest, UpdateFlightRequest}
+import dev.cmartin.aerohex.adapter.http.route.CreateRouteRequest
 import java.time.LocalTime
 import sttp.tapir.Schema
 import zio.test.*
@@ -72,6 +74,20 @@ object RequestValidationSpec extends ZIOSpecDefault:
     field("UpdateFlightRequest.alias")(v => updateFlight.copy(alias = Some(v)))         -> 8
   )
 
+  // Codes of other entities: only looked up in the database, so nothing else checks their shape.
+  private val references = List(
+    field("CreateAircraftRequest.airlineIcao")(v => createPlane.copy(airlineIcao = v)),
+    field("UpdateAircraftRequest.airlineIcao")(v => updatePlane.copy(airlineIcao = v)),
+    field("CreateFlightRequest.originIata")(v => createFlight.copy(originIata = v)),
+    field("UpdateFlightRequest.originIata")(v => updateFlight.copy(originIata = v)),
+    field("CreateFlightRequest.destinationIata")(v => createFlight.copy(destinationIata = v)),
+    field("UpdateFlightRequest.destinationIata")(v => updateFlight.copy(destinationIata = v)),
+    field("CreateFlightRequest.airlineIcao")(v => createFlight.copy(airlineIcao = v)),
+    field("UpdateFlightRequest.airlineIcao")(v => updateFlight.copy(airlineIcao = v)),
+    field("CreateRouteRequest.originIata")(v => CreateRouteRequest(v, "TFN", 1740)),
+    field("CreateRouteRequest.destinationIata")(v => CreateRouteRequest("MAD", v, 1740))
+  )
+
   override def spec: Spec[TestEnvironment, Any] =
     suite("Request validation")(
       suite("BR-14: required texts must not be blank")(
@@ -85,6 +101,21 @@ object RequestValidationSpec extends ZIOSpecDefault:
         boundedTexts.map { (f, max) =>
           test(s"${f.name} accepts up to $max characters") {
             assertTrue(f.accepts("x" * max), !f.accepts("x" * (max + 1)))
+          }
+        }*
+      ),
+      // Postgres refuses NUL in a text, and no control character is ever part of a real value.
+      suite("texts must not contain control characters")(
+        (field("LoginRequest.username")(v => LoginRequest(v, "secret")) :: boundedTexts.map(_._1)).map { f =>
+          test(f.name) {
+            assertTrue(f.accepts("ab"), !f.accepts("a\u0000"), !f.accepts("a\n"))
+          }
+        }*
+      ),
+      suite("references must have the shape of a code")(
+        references.map { f =>
+          test(f.name) {
+            assertTrue(f.accepts("ABC"), f.accepts("abc"), !f.accepts("AB\u0000"), !f.accepts("AB1"))
           }
         }*
       )

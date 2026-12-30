@@ -1,5 +1,6 @@
 package dev.cmartin.aerohex.adapter.http.country
 
+import dev.cmartin.aerohex.adapter.http.common.CodePatterns
 import dev.cmartin.aerohex.adapter.http.common.PaginationParams
 import dev.cmartin.aerohex.adapter.http.common.PathParams
 import dev.cmartin.aerohex.adapter.http.error.{EndpointErrors, HttpErrorResponse}
@@ -47,6 +48,7 @@ object CountryEndpoints {
         query[Option[String]]("name")
           .description("Optional name fragment to filter by (minimum 3 characters).")
           .validateOption(Validator.minLength(3))
+          .validateOption(Validator.pattern(CodePatterns.noControlCharacters))
           .example(Some("rep"))
       )
       .in(PaginationParams.page)

@@ -150,6 +150,10 @@ object FlightEndpointsSpec extends ZIOSpecDefault with AuthTestFixtures:
         }
       ),
       suite("GET /api/v1/flights/{code}")(
+        test("returns 400 when the text contains a NUL character") {
+          for response <- authedRequest.get(uri"https://test.com/api/v1/flights/${"UX\u0000"}").send(makeBackend())
+          yield assertTrue(response.code == StatusCode.BadRequest)
+        },
         test("returns 200 with the requested flight") {
           for
             response <- authedRequest
@@ -254,7 +258,7 @@ object FlightEndpointsSpec extends ZIOSpecDefault with AuthTestFixtures:
           "returns 400 when the code contains a newline (real FlightCode.make check, not the length-only schema validator)"
         ) {
           // "A\nB" is 3 chars — within the schema's minLength(1)/maxLength(8) bounds — but the
-          // domain assertion "^.{1,8}$".r doesn't match newlines, so only FlightCode.make itself
+          // domain type rejects control characters, so only FlightCode.make itself
           // (not Tapir's schema validator) rejects it, exercising CreateFlightRequest.toCommand's
           // orElseFail(InvalidFlightCode(...)) branch.
           for

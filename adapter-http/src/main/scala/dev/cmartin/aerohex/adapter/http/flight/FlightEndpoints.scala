@@ -1,6 +1,7 @@
 package dev.cmartin.aerohex.adapter.http.flight
 
 import dev.cmartin.aerohex.adapter.http.airline.AirlineDto
+import dev.cmartin.aerohex.adapter.http.common.CodePatterns
 import dev.cmartin.aerohex.adapter.http.common.{PaginationParams, PathParams}
 import dev.cmartin.aerohex.adapter.http.error.{EndpointErrors, HttpErrorResponse}
 import sttp.model.StatusCode
@@ -18,6 +19,7 @@ object FlightEndpoints {
       .description("Airline flight code (e.g. UX9117).")
       .validate(Validator.minLength(1))
       .validate(Validator.maxLength(8))
+      .validate(Validator.pattern(CodePatterns.noControlCharacters))
 
   private val icaoParam =
     PathParams.alphaCode("icao", "3-letter ICAO airline code (e.g. IBE).", 3)

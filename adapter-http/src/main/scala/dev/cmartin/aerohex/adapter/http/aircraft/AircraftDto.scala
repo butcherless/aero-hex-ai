@@ -1,6 +1,6 @@
 package dev.cmartin.aerohex.adapter.http.aircraft
 
-import dev.cmartin.aerohex.adapter.http.common.SchemaModifiers
+import dev.cmartin.aerohex.adapter.http.common.{CodePatterns, SchemaModifiers}
 import dev.cmartin.aerohex.domain.aircraft.{Aircraft, Registration}
 import dev.cmartin.aerohex.domain.aircraft.{CreateAircraftCommand, UpdateAircraftCommand}
 import dev.cmartin.aerohex.domain.airline.AirlineIcaoCode
@@ -16,6 +16,7 @@ private val airlineIcaoSchema: Schema[String] => Schema[String] = _.description(
 )
   .validate(Validator.minLength(3))
   .validate(Validator.maxLength(3))
+  .validate(Validator.pattern(CodePatterns.alpha3))
   .encodedExample("IBE")
 
 case class AircraftDto(registration: String, typeCode: String, description: String, airlineIcao: String)
