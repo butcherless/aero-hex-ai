@@ -68,7 +68,7 @@ aborts startup. Set `FLYWAY_MIGRATE_ON_START=false` to skip.
 
 > **One-time, per machine:** if your dev database predates migrate-on-start (hand-applied
 > schema, no `flyway_schema_history` table), reset it once — `docker compose down -v &&
-> docker compose up -d`, start the app (applies `V1`–`V20` from scratch), then re-seed the
+> docker compose up -d`, start the app (applies every migration from scratch), then re-seed the
 > `plans/seed-data-*.sql` scripts — at least countries/airports and users (needed to log in):
 > `docker exec -i aero-hex-ai-postgres-1 psql -U aviation -d aviation < plans/seed-data-countries-airports.sql`
 > `docker exec -i aero-hex-ai-postgres-1 psql -U aviation -d aviation < plans/seed-data-users.sql`
