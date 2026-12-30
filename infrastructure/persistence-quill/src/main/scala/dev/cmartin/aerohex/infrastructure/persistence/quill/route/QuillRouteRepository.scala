@@ -71,7 +71,7 @@ final class QuillRouteRepository(dataSource: DataSource) extends RouteRepository
     val limit  = pagination.pageSize
     ctx
       .run(quote {
-        routesWithNames((_, _) => true).sortBy(_._2).drop(lift(offset)).take(lift(limit))
+        routesWithNames((_, _) => true).sortBy(r => (r._2, r._4)).drop(lift(offset)).take(lift(limit))
       })
       .map(toRoutesWithNames)
       .orDie
@@ -85,7 +85,7 @@ final class QuillRouteRepository(dataSource: DataSource) extends RouteRepository
           ao <- querySchema[AirportRef]("airports").join(a => a.id == r.originAirportId)
           ad <- querySchema[AirportRef]("airports").join(a => a.id == r.destinationAirportId)
         } yield (r, ao.iataCode, ad.iataCode))
-          .sortBy(_._2)
+          .sortBy(r => (r._2, r._3))
       })
       .map(_.map { case (r, oIata, dIata) => toRoute(r, oIata, dIata) })
       .orDie

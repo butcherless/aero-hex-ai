@@ -69,6 +69,27 @@ object RouteRepositoryContractSpec:
         all.exists(r => r.originAirportName == "Charles de Gaulle" && r.destinationAirportName == "Orly")
       )
     },
+    // Pages are separate queries: unless the order is total, Postgres may break the ties between
+    // routes with the same origin differently in each one, repeating some and never showing others.
+    test("findAll and findAllUnbounded order the routes with the same origin by destination") {
+      val destinations = List("KTW", "GDN", "KRK")
+      for
+        _         <- seedCountry("PL", "Poland")
+        _         <- seedAirport("WAW", "EPWA", "Chopin", "Warsaw", "PL")
+        _         <- seedAirport("KTW", "EPKT", "Pyrzowice", "Katowice", "PL")
+        _         <- seedAirport("GDN", "EPGD", "Lech Walesa", "Gdansk", "PL")
+        _         <- seedAirport("KRK", "EPKK", "Balice", "Krakow", "PL")
+        repo      <- ZIO.service[RouteRepository]
+        _         <- ZIO.foreachDiscard(destinations)(d =>
+                       repo.save(Route(IataCode("WAW"), IataCode.unsafeMake(d), 300))
+                     )
+        page      <- repo.findAll(Pagination(page = 1, pageSize = 100))
+        unbounded <- repo.findAllUnbounded
+      yield assertTrue(
+        page.map(_.route).filter(_.origin.value == "WAW").map(_.destination.value) == destinations.sorted,
+        unbounded.filter(_.origin.value == "WAW").map(_.destination.value) == destinations.sorted
+      )
+    },
     test("findAllUnbounded includes saved routes without pagination") {
       for
         _    <- seedCountry("DE", "Germany")
