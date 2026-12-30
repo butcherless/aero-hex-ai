@@ -42,6 +42,8 @@ object FlightEndpointsSpec extends ZIOSpecDefault with AuthTestFixtures:
       AirlineIcaoCode("VLG")
     )
 
+  private val malformedTimes = List("7:05", "25:00", "", "noon")
+
   // ── Stub use-case implementations ─────────────────────────────────────────
 
   private val defaultFind: FindFlightUseCase = new FindFlightUseCase:
@@ -195,6 +197,20 @@ object FlightEndpointsSpec extends ZIOSpecDefault with AuthTestFixtures:
             flight.exists(_.code == "UX9117")
           )
         },
+        test("returns 400 when a scheduled time is not a valid HH:mm time") {
+          for codes <- ZIO.foreach(malformedTimes) { time =>
+                         authedRequest
+                           .post(uri"https://test.com/api/v1/flights")
+                           .body(
+                             s"""{"code":"UX9117","alias":null,"schedDeparture":"$time","schedArrival":"08:55",""" +
+                               """"originIata":"MAD","destinationIata":"TFN","airlineIcao":"AEA"}"""
+                           )
+                           .contentType("application/json")
+                           .send(makeBackend())
+                           .map(_.code)
+                       }
+          yield assertTrue(codes.forall(_ == StatusCode.BadRequest))
+        },
         test("returns 409 when the flight already exists") {
           for
             response <-
@@ -285,6 +301,20 @@ object FlightEndpointsSpec extends ZIOSpecDefault with AuthTestFixtures:
             response.code == StatusCode.Ok,
             flight.exists(_.schedDeparture == "07:30")
           )
+        },
+        test("returns 400 when a scheduled time is not a valid HH:mm time") {
+          for codes <- ZIO.foreach(malformedTimes) { time =>
+                         authedRequest
+                           .put(uri"https://test.com/api/v1/flights/UX9117")
+                           .body(
+                             s"""{"alias":null,"schedDeparture":"07:30","schedArrival":"$time",""" +
+                               """"originIata":"MAD","destinationIata":"TFN","airlineIcao":"AEA"}"""
+                           )
+                           .contentType("application/json")
+                           .send(makeBackend())
+                           .map(_.code)
+                       }
+          yield assertTrue(codes.forall(_ == StatusCode.BadRequest))
         },
         test("returns 404 when the flight does not exist") {
           for

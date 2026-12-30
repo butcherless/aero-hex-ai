@@ -65,11 +65,13 @@ object FlightDto {
     .modify(_.airlineIcao)(airlineIcaoSchema)
 }
 
+// The times are LocalTime, not String, so a malformed one is a decoding failure (400) and can never
+// reach toCommand.
 case class CreateFlightRequest(
     code: String,
     alias: Option[String],
-    schedDeparture: String,
-    schedArrival: String,
+    schedDeparture: LocalTime,
+    schedArrival: LocalTime,
     originIata: String,
     destinationIata: String,
     airlineIcao: String
@@ -85,8 +87,8 @@ object CreateFlightRequest {
         CreateFlightCommand(
           code = code,
           alias = req.alias,
-          schedDeparture = LocalTime.parse(req.schedDeparture),
-          schedArrival = LocalTime.parse(req.schedArrival),
+          schedDeparture = req.schedDeparture,
+          schedArrival = req.schedArrival,
           origin = IataCode.unsafeMake(req.originIata),
           destination = IataCode.unsafeMake(req.destinationIata),
           airlineIcao = AirlineIcaoCode.unsafeMake(req.airlineIcao)
@@ -112,8 +114,8 @@ object CreateFlightRequest {
 
 case class UpdateFlightRequest(
     alias: Option[String],
-    schedDeparture: String,
-    schedArrival: String,
+    schedDeparture: LocalTime,
+    schedArrival: LocalTime,
     originIata: String,
     destinationIata: String,
     airlineIcao: String
@@ -124,8 +126,8 @@ object UpdateFlightRequest {
     UpdateFlightCommand(
       code = FlightCode.unsafeMake(code),
       alias = req.alias,
-      schedDeparture = LocalTime.parse(req.schedDeparture),
-      schedArrival = LocalTime.parse(req.schedArrival),
+      schedDeparture = req.schedDeparture,
+      schedArrival = req.schedArrival,
       origin = IataCode.unsafeMake(req.originIata),
       destination = IataCode.unsafeMake(req.destinationIata),
       airlineIcao = AirlineIcaoCode.unsafeMake(req.airlineIcao)
