@@ -1,5 +1,12 @@
 # Isolate the CRUD-lifecycle E2E folders from the shared dev database
 
+> **Status:** Implemented (December 2026) in `.claude/skills/run-e2e-tests/scripts/run.sh`, which
+> `sync-postman-collection` now calls too. Differences from the design below: plain `docker run` with
+> the image named in `docker-compose.yml`, on a port chosen by Docker; the app is pointed at it with
+> `POSTGRES_URL` and listens on `HTTP_PORT` (18080 by default, because 8080 is often taken); and every
+> `E2E — ...` folder is found by name instead of listed.
+> Both skills are local files (`.gitignore`), so the script itself is not in the repository.
+
 ## Goal
 
 Make the `run-e2e-tests` skill's 5 `E2E — ...` Postman folders (Country/Airport/Airline/Aircraft
@@ -79,7 +86,7 @@ requires *recognized* ISO membership, not just shape — "random 2 letters" has 
 being free than a hardcoded one once the table is fully synced. The database has to be the thing
 that's fresh, not the fixture value.
 
-## Steps (not yet implemented)
+## Steps
 
 1. Confirm the exact Postgres connection env vars `WiringModule` reads (likely
    `DB_HOST`/`DB_PORT`/`DB_NAME`/`DB_USER`/`DB_PASSWORD` per `application.conf`'s `${?...}"`
@@ -94,7 +101,7 @@ that's fresh, not the fixture value.
 4. Re-run the 5 folders end-to-end against a dev machine that already has `master-data-sync`
    fully applied to its shared dev DB, to confirm the collision is gone.
 
-## Files touched (when implemented)
+## Files touched
 
 - `.claude/skills/run-e2e-tests/scripts/run.sh`
 - `.claude/skills/run-e2e-tests/SKILL.md` (or wherever its steps are documented)

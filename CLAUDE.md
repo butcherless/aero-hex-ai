@@ -163,7 +163,7 @@ To produce a report, use the `coverage-report` skill (commands plus the local mi
 Independent layers, cheapest first. Run the ones relevant to what changed:
 
 1. **Local build**: `sbt clean` → `compile` → `test` (stubs) → `integrationTests/test` (real Postgres, needs Docker) → `masterDataSync/test` → `bootstrap/assembly` → `coverageAggregate` (see the `coverage-report` skill for the `mkdir` step). `compile`/`test` never touch the two opt-in modules, so after changing a domain port or use-case signature run both of their test tasks too — a stale test stub there otherwise goes unnoticed.
-2. **End-to-end**: `/run-e2e-tests` starts real Postgres and the real app, then runs the Postman `E2E — ...` folders through Newman. It's the only layer driving the actual server. The skill doc explains which main class to launch; don't assume `java -jar` works.
+2. **End-to-end**: `/run-e2e-tests` starts a disposable Postgres and the real app (port 18080), then runs the Postman `E2E — ...` folders through Newman. It's the only layer driving the actual server. The skill doc explains which main class to launch; don't assume `java -jar` works.
 3. **OpenAPI spec**: `/validate-openapi` rebuilds the jar, generates the spec, and checks it with Redocly, an inline-schema check and Spectral.
 4. **CI**: check with `gh run list --workflow=scala.yml --limit 5`.
    - The `build` job runs format check, compile, test and `coverageAggregate`, and a parallel `assembly` job builds the coverage-free jar, on every push/PR except docs-only pushes. Neither runs `integrationTests`, so CI coverage is lower than a local run that includes them. That's expected.
