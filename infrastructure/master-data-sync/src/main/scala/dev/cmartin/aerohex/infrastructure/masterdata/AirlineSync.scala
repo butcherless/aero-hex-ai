@@ -44,8 +44,8 @@ object AirlineSync:
       findCountryUseCase <- ZIO.service[FindCountryUseCase]
       countries          <- findCountryUseCase.findAllUnbounded
       countryNameToCode   = countries.map(c => c.name -> c.code).toMap
-      rows               <- AirlineCsvParser.parse(file)
-      validated          <- ZIO.foreach(rows)(row => AirlineCsvParser.toCommand(row, countryNameToCode).either)
+      parsed             <- AirlineCsvParser.parse(file)
+      validated          <- ZIO.foreach(parsed.rows)(row => AirlineCsvParser.toCommand(row, countryNameToCode).either)
       _                  <- ZIO.foreachDiscard(validated.collect { case Left(error) => error })(error =>
                               ZIO.logWarning(s"Skipped invalid Airline row: $error")
                             )
@@ -62,7 +62,8 @@ object AirlineSync:
       airlines            =
         dedupedCommands.map(c => (Airline(c.icao, c.name, c.alias, c.callsign, c.iata), c.countryCode))
       _                  <- EntitySync.requireValidRows("Airline", airlines)
-      skippedKeys         = rows.map(_.icao).filterNot(commands.map(_.icao.value).toSet).map(AirlineIcaoCode.unsafeMake)
+      validKeys           = commands.map(_.icao.value).toSet
+      skippedKeys         = (parsed.skippedKeys ++ parsed.rows.map(_.icao).filterNot(validKeys)).map(AirlineIcaoCode.unsafeMake)
       createUseCase      <- ZIO.service[CreateAirlineUseCase]
       updateUseCase      <- ZIO.service[UpdateAirlineUseCase]
       deleteUseCase      <- ZIO.service[DeleteAirlineUseCase]

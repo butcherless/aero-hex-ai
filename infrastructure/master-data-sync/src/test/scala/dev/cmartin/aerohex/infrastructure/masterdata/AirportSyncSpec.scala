@@ -283,6 +283,21 @@ object AirportSyncSpec extends ZIOSpecDefault:
           _          <- TempDirectory.delete(fixture.dir)
         yield assertTrue(report.created == 1, report.deleted == 0, finalState.contains(barcelona))
       },
+      test("skips an airport whose name or city doesn't fit in its column") {
+        for
+          fixture    <- writeCsv(
+                          List(
+                            row("MAD", "LEMD", "Barajas", "Madrid", "ES"),
+                            row("BCN", "LEBL", "x" * 201, "Barcelona", "ES"),
+                            row("SVQ", "LEZL", "San Pablo", "x" * 101, "ES")
+                          )
+                        )
+          useCases   <- stubUseCases(Nil)
+          _          <- runSync(fixture, useCases)
+          finalState <- useCases.currentState
+          _          <- TempDirectory.delete(fixture.dir)
+        yield assertTrue(finalState.map(_._1.iataCode.value) == List("MAD"))
+      },
       test("aborts without deleting anything when the source yields no valid row") {
         val madrid = (Airport(IataCode("MAD"), AirportIcaoCode("LEMD"), "Barajas", "Madrid", 40, -3), CountryCode("ES"))
         for

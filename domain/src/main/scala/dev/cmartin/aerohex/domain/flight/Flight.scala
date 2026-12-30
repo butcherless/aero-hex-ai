@@ -83,3 +83,7 @@ case class Flight(
     destination: IataCode,
     airlineIcao: AirlineIcaoCode
 )
+
+/** Longest texts that can be stored; the same bounds as the table's columns. */
+object Flight:
+  val AliasMaxLength: Int = 8

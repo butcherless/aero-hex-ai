@@ -72,11 +72,19 @@ object CreateAirlineRequest {
 
   given Schema[CreateAirlineRequest] = Schema.derived[CreateAirlineRequest]
     .modify(_.icao)(icaoSchema)
-    .modify(_.name)(SchemaModifiers.requiredText("Full airline name.", "Iberia"))
-    .modify(_.alias)(_.description("Alternative commercial name, if any.").encodedExample("Vueling"))
-    .modify(_.callsign)(_.description("Radiotelephony callsign, if any.").encodedExample("IBERIA"))
+    .modify(_.name)(SchemaModifiers.requiredText("Full airline name.", "Iberia", Airline.NameMaxLength))
+    .modify(_.alias)(SchemaModifiers.optionalText(
+      "Alternative commercial name, if any.",
+      "Vueling",
+      Airline.AliasMaxLength
+    ))
+    .modify(_.callsign)(SchemaModifiers.optionalText(
+      "Radiotelephony callsign, if any.",
+      "IBERIA",
+      Airline.CallsignMaxLength
+    ))
     .modify(_.countryCode)(SchemaModifiers.countryCode)
-    .modify(_.iata)(_.description("2-letter IATA designator, if any.").encodedExample("IB"))
+    .modify(_.iata)(SchemaModifiers.optionalText("2-letter IATA designator, if any.", "IB", Airline.IataMaxLength))
 }
 
 case class UpdateAirlineRequest(
@@ -99,9 +107,17 @@ object UpdateAirlineRequest {
     )
 
   given Schema[UpdateAirlineRequest] = Schema.derived[UpdateAirlineRequest]
-    .modify(_.name)(SchemaModifiers.requiredText("Full airline name.", "Iberia"))
-    .modify(_.alias)(_.description("Alternative commercial name, if any.").encodedExample("Vueling"))
-    .modify(_.callsign)(_.description("Radiotelephony callsign, if any.").encodedExample("IBERIA"))
+    .modify(_.name)(SchemaModifiers.requiredText("Full airline name.", "Iberia", Airline.NameMaxLength))
+    .modify(_.alias)(SchemaModifiers.optionalText(
+      "Alternative commercial name, if any.",
+      "Vueling",
+      Airline.AliasMaxLength
+    ))
+    .modify(_.callsign)(SchemaModifiers.optionalText(
+      "Radiotelephony callsign, if any.",
+      "IBERIA",
+      Airline.CallsignMaxLength
+    ))
     .modify(_.countryCode)(SchemaModifiers.countryCode)
-    .modify(_.iata)(_.description("2-letter IATA designator, if any.").encodedExample("IB"))
+    .modify(_.iata)(SchemaModifiers.optionalText("2-letter IATA designator, if any.", "IB", Airline.IataMaxLength))
 }

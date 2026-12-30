@@ -21,7 +21,7 @@ object CountryCsvParserSpec extends ZIOSpecDefault:
                       "\"Bonaire, Sint Eustatius and Saba\",BQ"
                     )
                   )
-          rows <- CountryCsvParser.parse(file)
+          rows <- CountryCsvParser.parse(file).map(_.rows)
           _    <- TempDirectory.delete(dir)
         yield assertTrue(
           rows == List(
@@ -38,7 +38,7 @@ object CountryCsvParserSpec extends ZIOSpecDefault:
                     file,
                     List("Name,Code", "Afghanistan,AF", "BadRow,XYZ", "Albania,AL")
                   )
-          rows <- CountryCsvParser.parse(file)
+          rows <- CountryCsvParser.parse(file).map(_.rows)
           _    <- TempDirectory.delete(dir)
         yield assertTrue(rows == List(CountryRow("Afghanistan", "AF"), CountryRow("Albania", "AL")))
       },

@@ -77,3 +77,10 @@ case class Airline(
     callsign: Option[String],
     iata: Option[String] = None
 )
+
+/** Longest texts that can be stored; the same bounds as the table's columns. */
+object Airline:
+  val NameMaxLength: Int     = 200
+  val AliasMaxLength: Int    = 100
+  val CallsignMaxLength: Int = 100
+  val IataMaxLength: Int     = 2

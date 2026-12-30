@@ -1,7 +1,7 @@
 package dev.cmartin.aerohex.infrastructure.masterdata
 
 import com.github.tototoshi.csv.CSVReader
-import dev.cmartin.aerohex.domain.airport.{AirportIcaoCode, CreateAirportCommand, IataCode}
+import dev.cmartin.aerohex.domain.airport.{Airport, AirportIcaoCode, CreateAirportCommand, IataCode}
 import dev.cmartin.aerohex.domain.country.CountryCode
 import dev.cmartin.aerohex.domain.error.DomainError
 import zio.*
@@ -45,6 +45,8 @@ object AirportCsvParser:
       ZIO.logWarning(s"Skipping Airport row with no valid ICAO code: $iata / ${row("name")}").as(Left(Some(iata)))
     else if row("name").isBlank || row("municipality").isBlank then
       ZIO.logWarning(s"Skipping Airport row with a blank name or city: $iata / ${row("name")}").as(Left(Some(iata)))
+    else if row("name").length > Airport.NameMaxLength || row("municipality").length > Airport.CityMaxLength then
+      ZIO.logWarning(s"Skipping Airport row with a too long name or city: $iata / ${row("name")}").as(Left(Some(iata)))
     else
       (row("latitude_deg").trim.toDoubleOption, row("longitude_deg").trim.toDoubleOption) match
         case (Some(lat), Some(lon)) =>

@@ -66,12 +66,15 @@ object CreateAircraftRequest {
         .validate(Validator.maxLength(10))
         .encodedExample("EC-MIG")
     )
-    .modify(_.typeCode)(
-      _.description("ICAO aircraft type designator.").validate(Validator.minLength(1)).encodedExample("B788")
-    )
+    .modify(_.typeCode)(SchemaModifiers.requiredText(
+      "ICAO aircraft type designator.",
+      "B788",
+      Aircraft.TypeCodeMaxLength
+    ))
     .modify(_.description)(SchemaModifiers.requiredText(
       "Common/marketing name of the aircraft type.",
-      "Airbus A330-900"
+      "Airbus A330-900",
+      Aircraft.DescriptionMaxLength
     ))
     .modify(_.airlineIcao)(airlineIcaoSchema)
 }
@@ -88,12 +91,15 @@ object UpdateAircraftRequest {
     )
 
   given Schema[UpdateAircraftRequest] = Schema.derived[UpdateAircraftRequest]
-    .modify(_.typeCode)(
-      _.description("ICAO aircraft type designator.").validate(Validator.minLength(1)).encodedExample("B788")
-    )
+    .modify(_.typeCode)(SchemaModifiers.requiredText(
+      "ICAO aircraft type designator.",
+      "B788",
+      Aircraft.TypeCodeMaxLength
+    ))
     .modify(_.description)(SchemaModifiers.requiredText(
       "Common/marketing name of the aircraft type.",
-      "Airbus A330-900"
+      "Airbus A330-900",
+      Aircraft.DescriptionMaxLength
     ))
     .modify(_.airlineIcao)(airlineIcaoSchema)
 }

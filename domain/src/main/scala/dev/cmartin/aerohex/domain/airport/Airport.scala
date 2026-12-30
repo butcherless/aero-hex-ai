@@ -110,3 +110,8 @@ case class Airport(
     latitude: Double,
     longitude: Double
 )
+
+/** Longest texts that can be stored; the same bounds as the table's columns. */
+object Airport:
+  val NameMaxLength: Int = 200
+  val CityMaxLength: Int = 100

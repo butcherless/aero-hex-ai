@@ -21,7 +21,7 @@ object AirlineCsvParserSpec extends ZIOSpecDefault:
       dir  <- TempDirectory.create("airline-csv-parser-spec-")
       file  = dir / "airlines.dat"
       _    <- Files.writeLines(file, rows)
-      rows <- AirlineCsvParser.parse(file)
+      rows <- AirlineCsvParser.parse(file).map(_.rows)
       _    <- TempDirectory.delete(dir)
     yield rows
 

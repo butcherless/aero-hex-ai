@@ -79,3 +79,7 @@ type CountryCode = CountryCode.Type
   *   (`SchemaModifiers.requiredText` on create/update DTOs), not by this type.
   */
 case class Country(code: CountryCode, name: String)
+
+/** Longest texts that can be stored; the same bounds as the table's columns. */
+object Country:
+  val NameMaxLength: Int = 100

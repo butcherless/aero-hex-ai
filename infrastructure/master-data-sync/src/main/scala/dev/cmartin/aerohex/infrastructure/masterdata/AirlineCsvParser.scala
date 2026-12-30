@@ -1,7 +1,7 @@
 package dev.cmartin.aerohex.infrastructure.masterdata
 
 import com.github.tototoshi.csv.CSVReader
-import dev.cmartin.aerohex.domain.airline.{AirlineIcaoCode, CreateAirlineCommand}
+import dev.cmartin.aerohex.domain.airline.{Airline, AirlineIcaoCode, CreateAirlineCommand}
 import dev.cmartin.aerohex.domain.country.CountryCode
 import dev.cmartin.aerohex.domain.error.DomainError
 import zio.*
@@ -63,13 +63,13 @@ object AirlineCsvParser:
     "Republic of the Congo"                 -> "Congo (the)"
   )
 
-  def parse(file: Path): Task[List[AirlineRow]] =
+  def parse(file: Path): Task[ParsedRows[AirlineRow]] =
     for
       allRows <- ZIO.attempt(CSVReader.open(file.toFile).all())
       rows    <- ZIO.foreach(allRows.filter(row => row.lift(7).contains("Y")))(parseRow)
-    yield rows.flatten
+    yield ParsedRows.from(rows)
 
-  private def parseRow(row: List[String]): UIO[Option[AirlineRow]] =
+  private def parseRow(row: List[String]): UIO[Either[Option[String], AirlineRow]] =
     val name     = row(1)
     val icao     = row(4)
     val alias    = optionalField(row(2))
@@ -77,9 +77,11 @@ object AirlineCsvParser:
     val callsign = optionalField(row(5))
     val country  = row(6)
     if !icaoShape.matches(icao) then
-      ZIO.logWarning(s"Skipping Airline row with no valid ICAO code: $icao / $name").as(None)
-    else
-      ZIO.succeed(Some(AirlineRow(icao, name, alias, callsign, country, iata)))
+      ZIO.logWarning(s"Skipping Airline row with no valid ICAO code: $icao / $name").as(Left(None))
+    else if name.length > Airline.NameMaxLength || alias.exists(_.length > Airline.AliasMaxLength) ||
+      callsign.exists(_.length > Airline.CallsignMaxLength) || iata.exists(_.length > Airline.IataMaxLength)
+    then ZIO.logWarning(s"Skipping Airline row with a too long text: $icao / $name").as(Left(Some(icao)))
+    else ZIO.succeed(Right(AirlineRow(icao, name, alias, callsign, country, iata)))
 
   private def optionalField(value: String): Option[String] =
     if value.isEmpty || value == "\\N" then None else Some(value)

@@ -95,6 +95,16 @@ object CountrySyncSpec extends ZIOSpecDefault:
           finalState == List(Country(CountryCode("ES"), "Spain"))
         )
       },
+      test("skips a country whose name doesn't fit in its column, keeping the stored one") {
+        val france = Country(CountryCode("FR"), "France")
+        for
+          fixture    <- writeCsv(List("Name,Code", "Spain,ES", s"${"x" * 101},FR"))
+          useCases   <- stubUseCases(List(france))
+          _          <- runSync(fixture, useCases)
+          finalState <- useCases.currentState
+          _          <- TempDirectory.delete(fixture.dir)
+        yield assertTrue(finalState.toSet == Set(france, Country(CountryCode("ES"), "Spain")))
+      },
       test("aborts without deleting anything when the source yields no valid row") {
         val spain = Country(CountryCode("ES"), "Spain")
         for

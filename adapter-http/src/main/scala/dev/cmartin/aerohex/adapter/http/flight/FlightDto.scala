@@ -1,5 +1,6 @@
 package dev.cmartin.aerohex.adapter.http.flight
 
+import dev.cmartin.aerohex.adapter.http.common.SchemaModifiers
 import dev.cmartin.aerohex.domain.airline.AirlineIcaoCode
 import dev.cmartin.aerohex.domain.airport.IataCode
 import dev.cmartin.aerohex.domain.error.DomainError
@@ -102,7 +103,11 @@ object CreateFlightRequest {
         .validate(Validator.maxLength(8))
         .encodedExample("UX9117")
     )
-    .modify(_.alias)(_.description("Alternative commercial flight code.").encodedExample("AEA9117"))
+    .modify(_.alias)(SchemaModifiers.optionalText(
+      "Alternative commercial flight code.",
+      "AEA9117",
+      Flight.AliasMaxLength
+    ))
     .modify(_.schedDeparture)(
       _.description("Scheduled local departure time (HH:mm).").encodedExample("07:05")
     )
@@ -134,7 +139,11 @@ object UpdateFlightRequest {
     )
 
   given Schema[UpdateFlightRequest] = Schema.derived[UpdateFlightRequest]
-    .modify(_.alias)(_.description("Alternative commercial flight code.").encodedExample("AEA9117"))
+    .modify(_.alias)(SchemaModifiers.optionalText(
+      "Alternative commercial flight code.",
+      "AEA9117",
+      Flight.AliasMaxLength
+    ))
     .modify(_.schedDeparture)(
       _.description("Scheduled local departure time (HH:mm).").encodedExample("07:05")
     )

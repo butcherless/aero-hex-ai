@@ -41,7 +41,7 @@ object CreateCountryRequest {
         .validate(Validator.maxLength(2))
         .encodedExample("ES")
     )
-    .modify(_.name)(SchemaModifiers.requiredText("Full country name.", "Spain"))
+    .modify(_.name)(SchemaModifiers.requiredText("Full country name.", "Spain", Country.NameMaxLength))
 }
 
 case class UpdateCountryRequest(name: String) derives Codec.AsObject
@@ -51,5 +51,5 @@ object UpdateCountryRequest {
     UpdateCountryCommand(CountryCode.unsafeMake(code), req.name)
 
   given Schema[UpdateCountryRequest] = Schema.derived[UpdateCountryRequest]
-    .modify(_.name)(SchemaModifiers.requiredText("Full country name.", "Kingdom of Spain"))
+    .modify(_.name)(SchemaModifiers.requiredText("Full country name.", "Kingdom of Spain", Country.NameMaxLength))
 }

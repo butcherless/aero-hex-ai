@@ -189,6 +189,24 @@ object AirlineSyncSpec extends ZIOSpecDefault:
           finalState.contains(stored)
         )
       },
+      test("skips an airline with a text that doesn't fit in its column, keeping the stored one") {
+        val stored  = (Airline(AirlineIcaoCode("AFR"), "Air France", None, None, None), CountryCode("FR"))
+        val badIata = """"0","Long Iata","\\N","XXX","LIA","LONG","Spain","Y""""
+        for
+          fixture    <- writeDat(
+                          List(
+                            row("IBE", "Iberia", "IBERIA", "Spain"),
+                            row("AFR", "x" * 201, "AIRFRANS", "France"),
+                            row("VLG", "Vueling", "x" * 101, "Spain"),
+                            badIata
+                          )
+                        )
+          useCases   <- stubUseCases(List(stored))
+          _          <- runSync(fixture, useCases)
+          finalState <- useCases.currentState
+          _          <- TempDirectory.delete(fixture.dir)
+        yield assertTrue(finalState.map(_._1.icao.value).toSet == Set("IBE", "AFR"), finalState.contains(stored))
+      },
       test("aborts without deleting anything when the source yields no valid row") {
         val stored = (Airline(AirlineIcaoCode("IBE"), "Iberia", None, Some("IBERIA"), Some("XX")), CountryCode("ES"))
         for

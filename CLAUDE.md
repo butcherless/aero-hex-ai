@@ -106,6 +106,8 @@ Codes have one canonical, uppercase form: `.validateAll` and `.unsafeMake` upper
 `HttpErrorResponse` carries a short `message` and the full `errors: List[String]`. Tapir's length `Validator`s (kept for OpenAPI bounds) reject wrong-length bodies before `toCommand` runs, so full multi-rule accumulation is only exercised against `.validateAll` in `domain`'s tests (e.g. `CountryCodeSpec`).
 
 Shapes, matching the `VARCHAR` bounds and HTTP `Validator`s: `IataCode` 3 letters, `AirportIcaoCode` 4 letters, `AirlineIcaoCode` 3 letters, `Registration` non-blank ≤10 chars, `FlightCode` non-blank ≤8 chars.
+Free texts (names, aliases, descriptions) take their bounds from the `…MaxLength` constants in each entity's
+companion object, shared by the HTTP schemas and the sync parsers.
 
 **`UIO` for infallible queries** — `findAll`/`searchByName` return `UIO[List[A]]`; no `.mapError` needed in routes.
 

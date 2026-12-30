@@ -73,3 +73,8 @@ case class Aircraft(
     description: String,
     airlineIcao: AirlineIcaoCode
 )
+
+/** Longest texts that can be stored; the same bounds as the table's columns. */
+object Aircraft:
+  val TypeCodeMaxLength: Int    = 10
+  val DescriptionMaxLength: Int = 200
