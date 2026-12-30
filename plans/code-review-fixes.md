@@ -36,3 +36,14 @@ in memory to those 100 rows.
   to 100.
 - **Rejected:** only documenting the cap (the rest stays unreachable); a larger default for searches
   (one more rule to remember).
+
+## Every error has the same JSON body
+
+Errors answered by Tapir itself (failed validators, malformed JSON, missing token, wrong method,
+unexpected failures) were plain text, while the rest were `HttpErrorResponse`.
+
+- **Decision:** `ZioHttpServerOptions.customiseInterceptors.defaultHandlers` renders them as
+  `HttpErrorResponse(message, List(message))`. Status codes and `WWW-Authenticate` don't change.
+- **Tested** on the real zio-http routes (`HttpServer.toRoutes`): the stub interpreter used by the
+  endpoint specs has its own options and wouldn't notice.
+- **Not covered:** a path that matches no endpoint is still zio-http's own empty 404.
