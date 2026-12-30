@@ -3,6 +3,7 @@ package dev.cmartin.aerohex.infrastructure.masterdata
 import dev.cmartin.aerohex.domain.airline.{AirlineIcaoCode, CreateAirlineCommand}
 import dev.cmartin.aerohex.domain.country.CountryCode
 import dev.cmartin.aerohex.domain.error.DomainError
+import zio.ZIO
 import zio.nio.file.Files
 import zio.test.*
 
@@ -78,5 +79,26 @@ object AirlineCsvParserSpec extends ZIOSpecDefault:
           rows  <- parseRows(List(badCountry))
           error <- AirlineCsvParser.toCommand(rows.head, countryNameToCode).flip
         yield assertTrue(error == DomainError.CountryNotFound("Nowhereland"))
+      },
+      // The country source once renamed "United States of America (the)" to "United States" (and 39
+      // more), and every airline of those countries stopped resolving. The names stored for a
+      // country must not matter for OpenFlights' known variants: only its code is stable.
+      test("toCommand resolves OpenFlights' country name variants whatever the stored country names are") {
+        val expected = Map(
+          "United States"     -> "US",
+          "United Kingdom"    -> "GB",
+          "Russia"            -> "RU",
+          "Netherlands"       -> "NL",
+          "South Korea"       -> "KR",
+          "Republic of Korea" -> "KR",
+          "Burma"             -> "MM",
+          "Reunion"           -> "RE"
+        )
+        for resolved <- ZIO.foreach(expected.keys.toList) { name =>
+                          AirlineCsvParser
+                            .toCommand(AirlineRow("ABC", "Some Air", None, None, name, None), countryNameToCode)
+                            .fold(_ => name -> "unresolved", c => name -> c.countryCode.value)
+                        }
+        yield assertTrue(resolved.toMap == expected)
       }
     )

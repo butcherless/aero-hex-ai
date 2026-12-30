@@ -34,6 +34,14 @@ skippedConflict: 0` — the row count stayed at 1,009 (confirmed via `psql`), bu
   `DomainError.CountryNotFound` (reusing the existing error — same semantic as `resolveCountryId`'s
   failure, no new `DomainError` case needed) and are logged+skipped, same as any other unresolvable
   row.
+- **Follow-up (December 2026): the alias table points to ISO codes, not to names.** It used to map
+  `"United States"` to `"United States of America (the)"`, the name stored at the time. The country
+  source then renamed 40 countries and some 310 airlines stopped resolving: skipped on a new database,
+  and deleted from an existing one until `EntitySync` learned to keep skipped rows. A code doesn't
+  change. The table is looked up first, then `countries.name`. Rejected: updating the names in the
+  table (breaks again with the next renaming); normalizing names, e.g. dropping "(the)" (doesn't cover
+  `Russia`, `South Korea`...). `Burma`, `Republic of Korea` and `Reunion` were added, so 10 more
+  airlines resolve.
 - **`AirlineSync.sync`'s environment is five services, not four**:
   `CreateAirlineUseCase & UpdateAirlineUseCase & DeleteAirlineUseCase & FindAirlineUseCase &
   FindCountryUseCase` — the one structural difference from `AirportSync` (Airport's `iso_country`

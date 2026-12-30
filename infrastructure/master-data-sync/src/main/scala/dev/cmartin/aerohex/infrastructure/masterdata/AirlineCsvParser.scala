@@ -20,47 +20,49 @@ object AirlineCsvParser:
 
   private val icaoShape = "^[A-Za-z]{3}$".r
 
-  // OpenFlights country names that don't match this project's ISO-derived `countries.name` values
-  // verbatim — not exhaustive, just the common cases found during live verification (§9 of
-  // docs/todo/master-data/analysis.md). Anything still unmapped falls through to the same
-  // log+skip tolerance every other unresolvable row gets.
-  private val countryNameAliases: Map[String, String] = Map(
-    "United States"                         -> "United States of America (the)",
-    "United Kingdom"                        -> "United Kingdom of Great Britain and Northern Ireland (the)",
-    "Russia"                                -> "Russian Federation (the)",
-    "South Korea"                           -> "Korea (the Republic of)",
-    "Democratic People's Republic of Korea" -> "Korea (the Democratic People's Republic of)",
-    "Turkey"                                -> "Türkiye",
-    "Czech Republic"                        -> "Czechia",
-    "Ivory Coast"                           -> "Côte d'Ivoire",
-    "Vietnam"                               -> "Viet Nam",
-    "Iran"                                  -> "Iran (Islamic Republic of)",
-    "Syria"                                 -> "Syrian Arab Republic (the)",
-    "Syrian Arab Republic"                  -> "Syrian Arab Republic (the)",
-    "Taiwan"                                -> "Taiwan (Province of China)",
-    "United Arab Emirates"                  -> "United Arab Emirates (the)",
-    "Philippines"                           -> "Philippines (the)",
-    "Tanzania"                              -> "Tanzania, the United Republic of",
-    "Bahamas"                               -> "Bahamas (The)",
-    "Bolivia"                               -> "Bolivia (Plurinational State of)",
-    "Brunei"                                -> "Brunei Darussalam",
-    "Cape Verde"                            -> "Cabo Verde",
-    "Cayman Islands"                        -> "Cayman Islands (the)",
-    "Comoros"                               -> "Comoros (the)",
-    "Cook Islands"                          -> "Cook Islands (the)",
-    "Dominican Republic"                    -> "Dominican Republic (the)",
-    "Faroe Islands"                         -> "Faroe Islands (the)",
-    "Hong Kong SAR of China"                -> "Hong Kong",
-    "Lao Peoples Democratic Republic"       -> "Lao People's Democratic Republic (the)",
-    "Macedonia"                             -> "North Macedonia",
-    "Marshall Islands"                      -> "Marshall Islands (the)",
-    "Moldova"                               -> "Moldova (the Republic of)",
-    "Netherlands"                           -> "Netherlands (Kingdom of the)",
-    "Niger"                                 -> "Niger (the)",
-    "Sudan"                                 -> "Sudan (the)",
-    "Venezuela"                             -> "Venezuela (Bolivarian Republic of)",
-    "Congo (Kinshasa)"                      -> "Congo (the Democratic Republic of the)",
-    "Republic of the Congo"                 -> "Congo (the)"
+  // OpenFlights' country names that differ, now or in the past, from `countries.name`. They point to
+  // the ISO code, not to another name: the source of `countries.name` renames its countries. Not
+  // exhaustive; any other name has to match `countries.name`, or its row is logged and skipped.
+  private val countryNameAliases: Map[String, CountryCode] = Map(
+    "United States"                         -> CountryCode("US"),
+    "United Kingdom"                        -> CountryCode("GB"),
+    "Russia"                                -> CountryCode("RU"),
+    "South Korea"                           -> CountryCode("KR"),
+    "Republic of Korea"                     -> CountryCode("KR"),
+    "Democratic People's Republic of Korea" -> CountryCode("KP"),
+    "Turkey"                                -> CountryCode("TR"),
+    "Czech Republic"                        -> CountryCode("CZ"),
+    "Ivory Coast"                           -> CountryCode("CI"),
+    "Vietnam"                               -> CountryCode("VN"),
+    "Iran"                                  -> CountryCode("IR"),
+    "Syria"                                 -> CountryCode("SY"),
+    "Syrian Arab Republic"                  -> CountryCode("SY"),
+    "Taiwan"                                -> CountryCode("TW"),
+    "United Arab Emirates"                  -> CountryCode("AE"),
+    "Philippines"                           -> CountryCode("PH"),
+    "Tanzania"                              -> CountryCode("TZ"),
+    "Bahamas"                               -> CountryCode("BS"),
+    "Bolivia"                               -> CountryCode("BO"),
+    "Brunei"                                -> CountryCode("BN"),
+    "Burma"                                 -> CountryCode("MM"),
+    "Cape Verde"                            -> CountryCode("CV"),
+    "Cayman Islands"                        -> CountryCode("KY"),
+    "Comoros"                               -> CountryCode("KM"),
+    "Cook Islands"                          -> CountryCode("CK"),
+    "Dominican Republic"                    -> CountryCode("DO"),
+    "Faroe Islands"                         -> CountryCode("FO"),
+    "Hong Kong SAR of China"                -> CountryCode("HK"),
+    "Lao Peoples Democratic Republic"       -> CountryCode("LA"),
+    "Macedonia"                             -> CountryCode("MK"),
+    "Marshall Islands"                      -> CountryCode("MH"),
+    "Moldova"                               -> CountryCode("MD"),
+    "Netherlands"                           -> CountryCode("NL"),
+    "Niger"                                 -> CountryCode("NE"),
+    "Reunion"                               -> CountryCode("RE"),
+    "Sudan"                                 -> CountryCode("SD"),
+    "Venezuela"                             -> CountryCode("VE"),
+    "Congo (Kinshasa)"                      -> CountryCode("CD"),
+    "Republic of the Congo"                 -> CountryCode("CG")
   )
 
   def parse(file: Path): Task[ParsedRows[AirlineRow]] =
@@ -93,7 +95,8 @@ object AirlineCsvParser:
                          .validateAll(row.icao)
                          .toEitherWith(errs => DomainError.InvalidAirlineIcaoCode(errs.toChunk.toList))
                      )
-      resolvedName = countryNameAliases.getOrElse(row.countryName, row.countryName)
       countryCode <-
-        ZIO.fromOption(countryNameToCode.get(resolvedName)).orElseFail(DomainError.CountryNotFound(row.countryName))
+        ZIO
+          .fromOption(countryNameAliases.get(row.countryName).orElse(countryNameToCode.get(row.countryName)))
+          .orElseFail(DomainError.CountryNotFound(row.countryName))
     yield CreateAirlineCommand(icao, row.name, row.alias, row.callsign, countryCode, row.iata)
