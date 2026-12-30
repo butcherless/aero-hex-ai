@@ -43,14 +43,25 @@ object AirportCsvParserSpec extends ZIOSpecDefault:
     """8,"LFPG","large_airport","Charles de Gaulle",,2.55,392,"EU","FR","FR-J",""" +
       """"Paris","yes","LFPG","CDG","LFPG",,,,"""
 
+  // Skipped with a warning: BR-14 forbids a blank name or city.
+  private val blankCity =
+    """9,"LEBL","large_airport","El Prat",41.2971,2.07846,12,"EU","ES","ES-B",""" +
+      """" ","yes","LEBL","BCN","LEBL",,,,"""
+  private val blankName =
+    """10,"LEZL","large_airport","",37.418,-5.8931,112,"EU","ES","ES-SE",""" +
+      """"Sevilla","yes","LEZL","SVQ","LEZL",,,,"""
+
   private def parseRows(rows: List[String]) =
+    parseFile(rows).map(_.rows)
+
+  private def parseFile(rows: List[String]) =
     for
       dir    <- TempDirectory.create("airport-csv-parser-spec-")
       file    = dir / "airports.csv"
       _      <- Files.writeLines(file, header :: rows)
       parsed <- AirportCsvParser.parse(file)
       _      <- TempDirectory.delete(dir)
-    yield parsed.rows
+    yield parsed
 
   override def spec: Spec[TestEnvironment, Any] =
     suite("AirportCsvParser")(
@@ -92,6 +103,10 @@ object AirportCsvParserSpec extends ZIOSpecDefault:
       test("logs and skips a row with invalid coordinates") {
         for rows <- parseRows(List(madrid, invalidCoordinates))
         yield assertTrue(rows.size == 1, rows.head.iataCode == "MAD")
+      },
+      test("logs and skips a row with a blank name or city (BR-14), keeping its key") {
+        for parsed <- parseFile(List(madrid, blankCity, blankName))
+        yield assertTrue(parsed.rows.map(_.iataCode) == List("MAD"), parsed.skippedKeys == List("BCN", "SVQ"))
       },
       test("toCommand builds a valid CreateAirportCommand from a well-formed row") {
         for command <- AirportCsvParser.toCommand(

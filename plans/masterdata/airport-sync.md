@@ -34,6 +34,11 @@ verification precedent.
   header line being "skipped explicitly... an expected line, not a data problem" (§2.1). Only genuine
   data-quality problems on an *included* row (blank `iata_code`, no valid ICAO shape in either column)
   get the `WARN`-and-skip treatment per §8.
+- **A row with a blank name or city is skipped** (added after a code review; BR-14 forbids them and
+  the HTTP API rejects them, so a client couldn't even `PUT` back such an airport). It gets the same
+  `WARN`-and-skip treatment, and an airport already stored is kept. In the December 2026 file this
+  affects 120 of 4,576 airports, all for a blank `municipality`. Rejected: filling the city with the
+  airport's name, which would publish a made-up city.
 - **`AirportCsvParser.parse` returns `Task[List[AirportRow]]`, not `IO[IOException, _]`** —
   `scala-csv`'s `CSVReader` can throw more than `IOException`, so the error channel is the wider
   `Throwable`; `AirportSync.sync`'s signature follows suit (`Throwable`, where `CountrySync.sync` has

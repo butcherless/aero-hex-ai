@@ -43,6 +43,8 @@ object AirportCsvParser:
       ZIO.logWarning(s"Skipping Airport row with blank iata_code: ${row("name")}").as(Left(None))
     else if !icaoShape.matches(icao) then
       ZIO.logWarning(s"Skipping Airport row with no valid ICAO code: $iata / ${row("name")}").as(Left(Some(iata)))
+    else if row("name").isBlank || row("municipality").isBlank then
+      ZIO.logWarning(s"Skipping Airport row with a blank name or city: $iata / ${row("name")}").as(Left(Some(iata)))
     else
       (row("latitude_deg").trim.toDoubleOption, row("longitude_deg").trim.toDoubleOption) match
         case (Some(lat), Some(lon)) =>
