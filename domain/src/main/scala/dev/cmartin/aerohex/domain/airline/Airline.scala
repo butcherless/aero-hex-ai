@@ -16,11 +16,11 @@ import zio.prelude.{Assertion, Newtype, Validation}
   *   - `AirlineIcaoCode.make(raw)` — for runtime strings, failing fast with a
   *     single message from `assertion`.
   *   - `AirlineIcaoCode.validateAll(raw)` — like `.make`, but accumulates every
-  *     failing rule instead of stopping at the first; currently the only call
-  *     site that needs it is `CreateAirlineRequest.toCommand` — every
-  *     cross-entity reference field still goes through `unsafeMake`, matching
-  *     `CountryCode`'s precedent of enforcing real validation one entity's own
-  *     natural key at a time.
+  *     failing rule instead of stopping at the first; the only call sites that
+  *     need it are `CreateAirlineRequest.toCommand` and
+  *     `AirlineCsvParser.toCommand` — every cross-entity reference field still
+  *     goes through `unsafeMake`, matching `CountryCode`'s precedent of
+  *     enforcing real validation one entity's own natural key at a time.
   *   - `AirlineIcaoCode.unsafeMake(raw)` — for already-trusted data (DB reads,
   *     Tapir-already-validated path params, cross-entity reference fields).
   *

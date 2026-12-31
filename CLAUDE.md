@@ -23,8 +23,8 @@ previous instance first: `pkill -f "dev.cmartin.aerohex.bootstrap.Main" 2>/dev/n
 
 ## Versioning policy
 
-- **Scala** — always the latest LTS or newer, never a mainline "Next" release. Ignore the `scala3-library` line in `dependencyUpdates`; it's the SBT meta-build.
-- **JDK** — Java 21 LTS, locally and in CI. Never Java 25 or other non-LTS versions: Java 25 has silently broken ZIO's test framework here (tests report "Failed" with zero SBT test events).
+- **Scala** — always the latest LTS, never a mainline "Next" release (e.g. 3.10.x). Ignore the `scala3-library` line in `dependencyUpdates`; it's the SBT meta-build.
+- **JDK** — Java 21 LTS, locally and in CI. Never Java 25 (although it is an LTS) or a non-LTS version: Java 25 has silently broken ZIO's test framework here (tests report "Failed" with zero SBT test events).
 - **SBT** — stay on 1.x. A move to 2.x is a deliberate migration, reviewed like a major dependency bump.
 - **Direct deps** — stable GA. Named exception: ZIO Prelude 1.x (no GA release yet); don't chase a newer RC/M/SNAPSHOT without a GA release or a needed capability.
 - **Transitive deps** — let SBT resolve via eviction; only force an override for a known vulnerability or binary-incompatibility.
@@ -35,11 +35,11 @@ previous instance first: `pkill -f "dev.cmartin.aerohex.bootstrap.Main" 2>/dev/n
 `build.sbt`'s `dependsOn`/`aggregate` is the source of truth. `integration-tests` and
 `master-data-sync` (see `plans/masterdata/`) are opt-in and NOT in root's aggregate.
 
-Rule: inner modules never depend on outer ones. `domain` has zero framework dependencies.
+Rule: inner modules never depend on outer ones. `domain` has zero framework dependencies; the ZIO ecosystem is exempt from this rule (today it uses ZIO core and ZIO Prelude).
 
 ## Hexagonal layer conventions
 
-- **`domain/`** — pure logic, no I/O, no framework imports. Opaque types for identifiers. Ports are plain Scala traits.
+- **`domain/`** — pure logic, no I/O, no framework imports other than the ZIO ecosystem. Opaque types for identifiers. Ports are plain Scala traits.
   Organized by entity/feature, not by technical role — each package bundles its model, ports (both
   driving use-case interfaces and driven repository/publisher interfaces), and any pure domain
   service together:
@@ -80,8 +80,8 @@ for scope, coverage, and its two setup gotchas.
 FlightInstanceId.generate    // construct (UUID-based)
 instance.id.value            // unwrap to UUID
 ```
-Remaining plain opaque types: `FlightInstanceId`, `OutboxEventId`, `NonEmptyString`
-(shared-kernel) — none has a real smart constructor.
+Remaining plain opaque types: `FlightInstanceId`, `OutboxEventId` (UUIDs, nothing to validate) and
+`NonEmptyString` (shared-kernel; `from` validates and trims; no production code uses it yet).
 
 `CountryCode`, `IataCode`, `AirportIcaoCode`, `AirlineIcaoCode`, `Registration`, and `FlightCode`
 are ZIO Prelude `Newtype[String]`s instead, each with a real, enforced `assertion` (see
@@ -101,7 +101,7 @@ either way. Four ways to construct, by use case:
 Codes have one canonical, uppercase form: `.validateAll` and `.unsafeMake` uppercase their input
 (ASCII only), so `mad` and `MAD` are the same airport. Literals and `.make` must already be uppercase.
 
-`.validateAll` is wired only into each type's *owning* entity's create path (`Create<Entity>Request.toCommand`). A reference field on another entity (e.g. `Aircraft.airlineIcao`, `Route.origin`) always uses `unsafeMake`.
+`.validateAll` is wired only into each type's *owning* entity's create paths: `Create<Entity>Request.toCommand` (HTTP) and `<Entity>CsvParser.toCommand` (`master-data-sync`). A reference field on another entity (e.g. `Aircraft.airlineIcao`, `Route.origin`) always uses `unsafeMake`.
 
 `HttpErrorResponse` carries a short `message` and the full `errors: List[String]`. Errors Tapir answers by itself (validators, malformed JSON, missing token, 405, 500) use it too, through `HttpServer`'s server options, and so does the catch-all route for unknown paths. Tapir's length `Validator`s (kept for OpenAPI bounds) reject wrong-length bodies before `toCommand` runs, so full multi-rule accumulation is only exercised against `.validateAll` in `domain`'s tests (e.g. `CountryCodeSpec`).
 
@@ -111,11 +111,11 @@ companion object, shared by the HTTP schemas and the sync parsers.
 
 **`UIO` for infallible queries** — `findAll`/`searchByName` (both paginated) return `UIO[List[A]]`; no `.mapError` needed in routes.
 
-**Tapir endpoints** — every business resource's endpoints use Tapir's two-phase security: `.zServerSecurityLogic(secured)` (phase 1, `SecuredEndpoint.securityLogic` validating the bearer token) `.serverLogic { _ => ... }` (phase 2, the business logic) — see `plans/security/protect-endpoints.md`. Each `XxxRoutes` class produces a `List[ZServerEndpoint[Any, Any]]` this way; all resources' lists are concatenated and passed to one `ZioHttpInterpreter().toHttp(...)` call together with the Swagger endpoints (`/health/*` and login stay unprotected, plain `.zServerLogic`). `toHttp` returns `Routes[Any, Response]`; seal with `.handleError(identity)` before `Server.serve`.
+**Tapir endpoints** — every business resource's endpoints go through `SecuredEndpoint`: each `XxxRoutes` creates `private val secured = SecuredEndpoint(tokenService)` and writes `secured(XxxEndpoints.op) { input => ... }`, which checks the bearer token and maps `DomainError`s to HTTP. Only logout, which needs the token itself, uses `SecuredEndpoint.securityLogic` directly — see `plans/security/protect-endpoints.md`. Each `XxxRoutes` class produces a `List[ZServerEndpoint[Any, Any]]` this way; all resources' lists are concatenated and passed to one `ZioHttpInterpreter().toHttp(...)` call together with the Swagger endpoints (`/health/*` and login stay unprotected, plain `.zServerLogic`). `toHttp` returns `Routes[Any, Response]`; seal with `.handleError(identity)` before `Server.serve`.
 
 **Outbox pattern (partial)** — `OutboxEvent`/`OutboxRepository`/`EventPublisher` ports and `OutboxRelay` (polls every 5 s, publishes to Kafka, marks events published) exist in `messaging-kafka`, but `CreateRouteService` does not yet write to `outbox_events`, and `OutboxRelay` is not wired into `Main`.
 
-**`ZIOAspect` vs `@@`** — `@@` widens the error type to `Any`; call `.apply()` directly on the aspect to preserve `UIO` / specific error types.
+**Service logging** — wrap each service method with `effect @@ ServiceAspect.logged("Service.method(...)")`. The aspect keeps the effect's types, so `UIO` stays `UIO`.
 
 ## Pending implementations
 
@@ -162,7 +162,7 @@ To produce a report, use the `coverage-report` skill (commands plus the local mi
 
 Independent layers, cheapest first. Run the ones relevant to what changed:
 
-1. **Local build**: `sbt clean` → `compile` → `test` (stubs) → `integrationTests/test` (real Postgres, needs Docker) → `masterDataSync/test` → `bootstrap/assembly` → `coverageAggregate` (see the `coverage-report` skill for the `mkdir` step). `compile`/`test` never touch the two opt-in modules, so after changing a domain port or use-case signature run both of their test tasks too — a stale test stub there otherwise goes unnoticed.
+1. **Local build**: `sbt clean` → `compile` → `test` (stubs) → `integrationTests/test` (real Postgres, needs Docker) → `masterDataSync/test` → `coverageAggregate` (see the `coverage-report` skill for the `mkdir` step) → `sbt -Dcoverage=false "clean; bootstrap/assembly"` (without the flag the jar is instrumented). `compile`/`test` never touch the two opt-in modules, so after changing a domain port or use-case signature run both of their test tasks too — a stale test stub there otherwise goes unnoticed.
 2. **End-to-end**: `/run-e2e-tests` starts a disposable Postgres and the real app (port 18080), then runs the Postman `E2E — ...` folders through Newman. It's the only layer driving the actual server. The skill doc explains which main class to launch; don't assume `java -jar` works.
 3. **OpenAPI spec**: `/validate-openapi` rebuilds the jar, generates the spec, and checks it with Redocly, an inline-schema check and Spectral.
 4. **CI**: check with `gh run list --workflow=scala.yml --limit 5`.

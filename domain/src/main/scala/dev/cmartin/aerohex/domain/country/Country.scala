@@ -20,12 +20,12 @@ import zio.prelude.{Assertion, Newtype, Validation}
   *   - `CountryCode.validateAll(raw)` — like `.make`, but accumulates every
   *     failing rule (blank / length / shape) instead of stopping at the first;
   *     bridged to this project's `IO[DomainError, _]` convention via
-  *     `.toEitherWith` + `ZIO.fromEither` (see
-  *     `CreateCountryRequest.toCommand`, the only call site that actually needs
-  *     runtime validation — every other constructor site rebuilds a
-  *     `CountryCode` from data that was already validated once, either by this
-  *     same assertion at a previous construction or by having come back out of
-  *     the database, and uses `unsafeMake` accordingly).
+  *     `.toEitherWith` + `ZIO.fromEither` (see `CreateCountryRequest.toCommand`
+  *     and `CountryCsvParser.toCommand`, the only call sites that need runtime
+  *     validation — every other one rebuilds a `CountryCode` from data that was
+  *     already validated once, either by this same assertion at a previous
+  *     construction or by having come back out of the database, and uses
+  *     `unsafeMake` accordingly).
   *
   * The canonical form is uppercase: `validateAll` and `unsafeMake` uppercase
   * the ASCII letters of what they are given (so `"es"` and `"ES"` are the same

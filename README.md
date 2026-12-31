@@ -113,6 +113,20 @@ See [CLAUDE.md](./CLAUDE.md#integration-tests-opt-in-real-postgres) for coverage
 way; run its tests with `sbt masterDataSync/test`.
 
 A third, opt-in layer exercises the actual running app end to end: real Postgres, the real HTTP
-server, and the Postman collection's `E2E — ...` folders run against it via Newman. Use the
-`run-e2e-tests` skill (Claude Code) or see [CLAUDE.md](./CLAUDE.md#validation) for the manual steps.
+server, and the Postman collection's `E2E — ...` folders run against it via Newman. The
+`run-e2e-tests` Claude Code skill automates it, but it's a local skill that isn't in this
+repository. To run the folders by hand (needs `jq` and `npx`), start the app as in
+[Running locally](#running-locally) on an **empty** database with only the dev user seeded, because
+the folders create data and don't delete all of it. Then:
+
+```bash
+BASE_URL=http://localhost:8080
+TOKEN=$(curl -s -X POST "$BASE_URL/api/v1/auth/login" -H 'Content-Type: application/json' \
+  -d '{"username":"admin","password":"ChangeMe123!"}' | jq -r .token)
+jq -r '.item[].name | select(startswith("E2E"))' docs/api/collection.json |
+  while IFS= read -r folder; do
+    npx -y newman run docs/api/collection.json -e docs/api/environment.json \
+      --env-var "bearerToken=$TOKEN" --env-var "baseUrl=$BASE_URL" --folder "$folder" < /dev/null
+  done
+```
 
