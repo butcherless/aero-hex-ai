@@ -29,7 +29,7 @@ JAR="$(find bootstrap/target -name 'bootstrap-assembly-*.jar' 2>/dev/null | sort
 
 if [[ -z "$JAR" || "${1:-}" == "--build" ]]; then
   echo "Building bootstrap assembly jar..."
-  sbt ";clean;bootstrap/assembly"
+  sbt -Dcoverage=false "clean; bootstrap/assembly"
   JAR="$(find bootstrap/target -name 'bootstrap-assembly-*.jar' | sort | tail -1)"
 fi
 
